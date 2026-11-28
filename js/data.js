@@ -172,6 +172,79 @@
         return copiar(productos);
     }
 
+    function obtenerProducto(numero) {
+        var producto = productos.find(function (item) {
+            return Number(item.numero) === Number(numero);
+        });
+        return producto ? copiar(producto) : null;
+    }
+
+    function guardarProducto(producto) {
+        if (!producto || typeof producto !== "object" || Array.isArray(producto)) {
+            return null;
+        }
+
+        var productoGuardado = copiar(producto);
+        var posicion = -1;
+
+        if (productoGuardado.numero === null || productoGuardado.numero === undefined) {
+            var mayor = 3000;
+            productos.forEach(function (item) {
+                var numeroExistente = Number(item.numero);
+                if (Number.isFinite(numeroExistente) && numeroExistente > mayor) {
+                    mayor = numeroExistente;
+                }
+            });
+            productoGuardado.numero = Math.max(3001, mayor + 1);
+        } else {
+            productoGuardado.numero = Number(productoGuardado.numero);
+            posicion = productos.findIndex(function (item) {
+                return Number(item.numero) === productoGuardado.numero;
+            });
+        }
+
+        productoGuardado.cantidad = Number(productoGuardado.cantidad);
+        productoGuardado.valor = Number(productoGuardado.valor);
+        productoGuardado.estado = productoGuardado.cantidad === 0 ||
+            productoGuardado.estado === "Deshabilitado" ? "Deshabilitado" : "Habilitado";
+
+        if (posicion >= 0) {
+            productos[posicion] = productoGuardado;
+        } else {
+            productos.push(productoGuardado);
+            productos.sort(function (a, b) {
+                return Number(a.numero) - Number(b.numero);
+            });
+        }
+
+        escribirClave(CLAVE_PRODUCTOS, productos);
+        return copiar(productoGuardado);
+    }
+
+    function eliminarProducto(numero) {
+        var posicion = productos.findIndex(function (item) {
+            return Number(item.numero) === Number(numero);
+        });
+        if (posicion < 0) {
+            return false;
+        }
+        productos.splice(posicion, 1);
+        escribirClave(CLAVE_PRODUCTOS, productos);
+        return true;
+    }
+
+    function productoEnUso(numero) {
+        // Pedidos, Pedidos Ingresados y Procesamiento de Pedido leen todos de ms_pedidos.
+        return pedidos.some(function (pedido) {
+            if (!Array.isArray(pedido.detalle)) {
+                return false;
+            }
+            return pedido.detalle.some(function (linea) {
+                return linea && Number(linea.productoNumero) === Number(numero);
+            });
+        });
+    }
+
     function listarProductosPedibles() {
         var pedibles = productos.filter(function (producto) {
             return producto.estado === "Habilitado" && producto.cantidad > 0;
@@ -227,6 +300,9 @@
 
         if (posicion >= 0) {
             pedidoGuardado.numero = pedidos[posicion].numero;
+            if (Object.prototype.hasOwnProperty.call(pedidos[posicion], "procesamiento")) {
+                pedidoGuardado.procesamiento = copiar(pedidos[posicion].procesamiento);
+            }
             pedidos[posicion] = pedidoGuardado;
         } else {
             pedidos.push(pedidoGuardado);
@@ -234,6 +310,36 @@
 
         escribirClave(CLAVE_PEDIDOS, pedidos);
         return copiar(pedidoGuardado);
+    }
+
+    function listarPedidosPorProcesar() {
+        var porProcesar = pedidos.filter(function (pedido) {
+            return !Object.prototype.hasOwnProperty.call(pedido, "procesamiento");
+        }).sort(function (a, b) {
+            return Number(a.numero) - Number(b.numero);
+        });
+        return copiar(porProcesar);
+    }
+
+    function procesarPedido(numero, vistoBueno, enviarA) {
+        var vistosBuenosValidos = ["Sí", "No", "Pendiente"];
+        var destinosValidos = ["Producción", "Bodega"];
+        var posicion = pedidos.findIndex(function (item) {
+            return Number(item.numero) === Number(numero);
+        });
+
+        if (posicion < 0 ||
+            vistosBuenosValidos.indexOf(vistoBueno) < 0 ||
+            destinosValidos.indexOf(enviarA) < 0) {
+            return null;
+        }
+
+        pedidos[posicion].procesamiento = {
+            vistoBueno: vistoBueno,
+            enviarA: enviarA
+        };
+        escribirClave(CLAVE_PEDIDOS, pedidos);
+        return copiar(pedidos[posicion]);
     }
 
     function eliminarPedido(numero) {
@@ -259,10 +365,16 @@
 
     window.Datos = {
         listarProductos: listarProductos,
+        obtenerProducto: obtenerProducto,
+        guardarProducto: guardarProducto,
+        eliminarProducto: eliminarProducto,
+        productoEnUso: productoEnUso,
         listarProductosPedibles: listarProductosPedibles,
         listarPedidos: listarPedidos,
         obtenerPedido: obtenerPedido,
         guardarPedido: guardarPedido,
+        listarPedidosPorProcesar: listarPedidosPorProcesar,
+        procesarPedido: procesarPedido,
         eliminarPedido: eliminarPedido,
         calcularTotal: calcularTotal,
         restablecer: restablecer
