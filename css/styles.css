@@ -1244,3 +1244,58 @@ body[data-vista="dashboard"] .contenido-principal {
         padding-left: 16px;
     }
 }
+
+/* Tabla de productos */
+
+.tabla-productos-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.tabla-pedidos.tabla-productos {
+    min-width: 720px;
+}
+
+.tabla-pedidos.tabla-productos th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+}
+
+.tabla-pedidos.tabla-productos th:first-child {
+    width: 56px;
+}
+
+.tabla-pedidos.tabla-productos th:nth-child(2) {
+    width: 16%;
+}
+
+.tabla-pedidos.tabla-productos th:nth-child(3) {
+    width: 30%;
+}
+
+.tabla-pedidos.tabla-productos th:nth-child(4) {
+    width: 14%;
+}
+
+.tabla-pedidos.tabla-productos th:nth-child(5) {
+    width: 16%;
+}
+
+.tabla-pedidos.tabla-productos th:nth-child(6) {
+    width: 18%;
+    text-align: left;
+}
+
+.tabla-productos__fila--deshabilitada td {
+    background: var(--gris-calculado);
+    color: var(--gris-deshabilitado);
+}
+
+.tabla-productos .tabla-productos__fila--deshabilitada.tabla-pedidos__fila--seleccionada td {
+    background: var(--campo);
+}
+
+.tabla-productos__ayuda-oculta {
+    visibility: hidden;
+}
