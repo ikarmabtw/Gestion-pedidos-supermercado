@@ -1450,7 +1450,7 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P7-
 ## P8 - Editar pedido desde Pedidos Ingresados (RIU 4 y 5)
 
 - **Fecha:** 28-11-2026
-- **Herramienta:** Copilot + Claude + correciones manuales
+- **Herramienta:** Copilot + Claude, no hubo correciones manuales
 - **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 3 / RIU 4 y RIU 5
 - **Origen:** prompt nuevo. Une P5, P6 y P7: el botón Editar de Pedidos Ingresados abre `pedidos.html?editar=[número]` y esta entrada carga el pedido y lo actualiza al enviar. Se alinea con MK_27 y MK_29. Se usa el parámetro de la URL en vez de una marca guardada en el navegador para que no queden estados viejos.
@@ -1553,16 +1553,28 @@ Estudiantes de segundo año de Ingeniería Informática, principiantes en desarr
 ```
 
 ### Resultado generado
-[pendiente: se completa después de ejecutar el prompt]
+
+Copilot extendió `js/pedidos.js` (67 líneas agregadas y 2 quitadas) para agregar el modo edición. Es el único archivo modificado:
+- Detección del modo edición: al cargar el archivo lee el parámetro `editar` con `URLSearchParams`, lo valida con la expresión `/^[1-9]\d*$/` y busca el pedido con `Datos.obtenerPedido(Number(valor))`. Si el parámetro es inválido o el pedido no existe, la vista queda en modo normal y la URL se limpia con `history.replaceState`.
+- `inicializarVistaPedido()`, registrada en `DOMContentLoaded` (después del listener de `auth-guard.js`, que revela la página): en modo edición cambia el título a "Editar Pedido N° [número]", llena los campos con `FormularioPedido.cargar`, llena la tabla con `PedidoDetalle.cargar(pedido.detalle)` y pasa el foco al `<h1>`. En modo normal deja el título "Pedidos" y limpia campos y tabla.
+- `window.FormularioPedido.cargar(pedido)`: nuevo método de la API del P5 que llena los 5 campos y quita sus errores.
+- `enviarFormulario()`: guarda con `numero: pedidoEdicion ? pedidoEdicion.numero : null`, de modo que `Datos.guardarPedido` actualiza el mismo pedido. En modo edición muestra el modal "Pedido actualizado" ("Pedido N° [número] actualizado con éxito.") y navega con `window.location.replace("pedidos-ingresados.html")` en `alAceptar` (cubre el botón Aceptar y la tecla Escape). En modo normal el flujo no cambió ("Pedido enviado").
+No se modificaron `js/layout.js`, `js/auth.js`, `js/auth-guard.js`, `js/app.js`, `js/data.js`, `js/validaciones.js`, `js/modal.js`, `js/pedido-detalle.js`, `js/pedidos-ingresados.js`, `views/pedidos.html` ni `css/styles.css`; se verificó con `git diff --ignore-space-at-eol`. El código cumplió las 8 condiciones del prompt y no produjo errores en la consola.
+Supuesto del prompt: si otra pestaña elimina el pedido mientras se edita, `Datos.guardarPedido` lo vuelve a crear con el mismo número. No se agregó ningún aviso para ese caso.
 
 ### Problemas detectados al probarlo
-- [pendiente]
+
+- No se detectaron errores en el código generado. Se probaron en Chromium (Playwright) la carga del pedido 1001 (título, foco, campos, tabla y total), 10 parámetros inválidos (vacío, `abc`, `0`, `01001`, `1001.0`, `1e3`, `9999`, `-1`, `1001abc` y `1001%20`), F5, el envío sin cambios de los 5 pedidos de prueba (1001 a 1005), la actualización del mismo número, Aceptar y Escape, Atrás, Enter dentro de un campo, los errores de campos vacíos y de formato, Borrar con Confirmar y un Enviar posterior, el modo normal (pedido 1006), el menú, el botón Editar de Pedidos Ingresados, el perfil admin, 375 y 320 px y un nombre de 255 caracteres. Todo dio el resultado esperado y sin errores en consola.
+- Observaciones que no requirieron corrección: (1) un pedido guardado con un producto Deshabilitado (se probó con el 3004 modificando los datos guardados) se puede actualizar sin que el detalle lo rechace; (2) el título de la pestaña del navegador sigue siendo "Pedidos | Gestión de Pedidos" en modo edición, porque el prompt solo pedía cambiar el título de la página.
+- Limitaciones: (1) las pruebas se hicieron en Chromium con Playwright abriendo los archivos con file://; no se probó en Firefox ni en un celular real; (2) no se probó el supuesto de la pestaña que elimina el pedido (hacen falta dos pestañas); (3) la comparación con MK_27 y MK_29 se hizo con los textos y datos del prompt; la comparación visual con las imágenes de los mockups la hace el equipo con las capturas.
+
+### Correcciones manuales
 
 ### Correcciones manuales
 
 | N° | Problema | Archivo | Corrección | Por qué |
 |----|----------|---------|------------|---------|
-| 1 | | | | |
+| – | Sin correcciones manuales | – | – | El código generado por Copilot cumplió las condiciones del prompt y no hubo nada que cambiar |
 
 ### Validación
 
@@ -1570,24 +1582,24 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P8-
 
 | ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
 |----|------|------|-----|--------|--------------------|----------------|----|
-| CP01 | Validación | Positivo | 5 | En Pedidos Ingresados seleccionar el 1001 y presionar Editar | Se abre `pedidos.html?editar=1001` con el título "Editar Pedido N° 1001" y "* Campos obligatorios" (MK_27); el foco queda en el título | | |
-| CP02 | Validación | Positivo | 5 | Revisar los campos del formulario en modo edición | Nombre María Pérez, RUN 12.345.678-K, Teléfono +56911111111, Correo maria@correo.cl y Dirección Av. Libertad 123, sin errores | | |
-| CP03 | Validación | Positivo | 5 y 4 | Revisar la tabla Detalle Pedido en modo edición | Fila 1: 2 · Tallarines 400g · $1.200 · $2.400; fila 2: 3 · Arroz Grado 1 1kg · $1.500 · $4.500; más filas en blanco (al menos 5 en total y 1 en blanco); Total $6.900 | | |
-| CP04 | Validación | Positivo | 5 | Cambiar el teléfono a `+56999999999` y presionar Enviar | Modal "Pedido actualizado": "Pedido N° 1001 actualizado con éxito." (MK_29) | | |
-| CP05 | Validación | Positivo | 5 | Presionar Aceptar y revisar Pedidos Ingresados | Vuelve a Pedidos Ingresados; sigue habiendo 5 pedidos, el 1001 conserva su número y su posición, y con `Datos.obtenerPedido(1001).telefono` se ve `+56999999999` | | |
-| CP06 | Validación | Positivo | 4 y 5 | Editar el 1001, cambiar la cantidad de Arroz de 3 a 4 y enviar | El Total del 1001 en Pedidos Ingresados pasa a $8.400 y el detalle guardado tiene valorVenta $6.000 en la línea del arroz | | |
-| CP07 | Validación | Negativo | 4 y 5 | En modo edición dejar Dirección vacía y presionar Enviar | Modal "Campos obligatorios" y Dirección resaltada; no se guarda nada | | |
-| CP08 | Validación | Negativo | 4 y 5 | En modo edición poner `maria@correo` en Correo y presionar Enviar | Error de formato en línea y no se guarda nada | | |
-| CP09 | Validación | Límite | 5 | Abrir `pedidos.html?editar=9999` y `pedidos.html?editar=abc` | En ambos casos el formulario queda normal (título "Pedidos", vacío), sin errores en consola y sin el parámetro en la URL | | |
-| CP10 | Validación | Positivo | 5 | Después de editar, abrir Pedidos desde el menú | Formulario vacío en modo normal con el título "Pedidos" | | |
-| CP11 | Validación | Límite | 5 | En modo edición presionar F5 | Sigue en modo edición con los datos guardados del pedido (los cambios no guardados se pierden) | | |
-| CP12 | Validación | Límite | 5 | En modo edición presionar Borrar y Confirmar; luego completar los datos y Enviar | Se vacían campos y tabla, el título sigue "Editar Pedido N° 1001" y al enviar se actualiza el mismo pedido (no se crea el 1006) | | |
-| CP13 | Validación | Positivo | 4 y 5 | En modo normal completar un pedido nuevo y enviar | Se crea el pedido 1006 con el modal "Pedido enviado" (regresión de P5) | | |
-| CP14 | Validación | Positivo | 5 | Editar un pedido y luego eliminar otro desde Pedidos Ingresados | Ambas acciones funcionan y la tabla muestra los datos actualizados | | |
-| CP15 | Validación | Negativo | 5 y 10 | Iniciar sesión como `admin` y abrir `views/pedidos.html?editar=1001` por URL | Modal "Acceso restringido" en el dashboard | | |
-| CP16 | Validación | Límite | 5 | Probar el modo edición a 375 y 320 px | Sin scroll horizontal de la página; la tabla se desplaza solo en su contenedor | | |
-| CP17 | Verificación | Positivo | 1, 2 y 10 | `git diff --ignore-space-at-eol js/layout.js js/auth.js js/auth-guard.js js/data.js js/validaciones.js js/modal.js js/pedidos-ingresados.js` | Sin cambios en los 7 archivos | | |
-| CP18 | Verificación | Positivo | 5 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos y consola abierta en el modo edición | 0 resultados y consola sin errores | | |
+| CP01 | Validación | Positivo | 5 | En Pedidos Ingresados seleccionar el 1001 y presionar Editar | Se abre `pedidos.html?editar=1001` con el título "Editar Pedido N° 1001" y "* Campos obligatorios" (MK_27); el foco queda en el título | La URL pasa a `views/pedidos.html?editar=1001`, el título es "Editar Pedido N° 1001" (con espacios normales), debajo aparece "* Campos obligatorios" y el foco queda en el título (`document.activeElement.id` es `titulo-pedidos`). Captura: `P8-CP01-editar-pedido-1001.png` (cubre también CP02 y CP03) | OK |
+| CP02 | Validación | Positivo | 5 | Revisar los campos del formulario en modo edición | Nombre María Pérez, RUN 12.345.678-K, Teléfono +56911111111, Correo maria@correo.cl y Dirección Av. Libertad 123, sin errores | Los 5 campos traen exactamente esos valores; los 5 mensajes de error están vacíos y ningún campo tiene `aria-invalid`. Captura: `P8-CP01-editar-pedido-1001.png` | OK |
+| CP03 | Validación | Positivo | 5 y 4 | Revisar la tabla Detalle Pedido en modo edición | Fila 1: 2 · Tallarines 400g · $1.200 · $2.400; fila 2: 3 · Arroz Grado 1 1kg · $1.500 · $4.500; más filas en blanco (al menos 5 en total y 1 en blanco); Total $6.900 | La tabla muestra 2 · Tallarines 400g · $1.200 · $2.400 y 3 · Arroz Grado 1 1kg · $1.500 · $4.500, más 3 filas en blanco (5 en total), y el Total es $6.900. Captura: `P8-CP01-editar-pedido-1001.png` | OK |
+| CP04 | Validación | Positivo | 5 | Cambiar el teléfono a `+56999999999` y presionar Enviar | Modal "Pedido actualizado": "Pedido N° 1001 actualizado con éxito." (MK_29) | Se abre el modal con el título "Pedido actualizado", el mensaje "Pedido N° 1001 actualizado con éxito." y el único botón Aceptar, que recibe el foco. Captura: `P8-CP04-modal-pedido-actualizado.png` | OK |
+| CP05 | Validación | Positivo | 5 | Presionar Aceptar y revisar Pedidos Ingresados | Vuelve a Pedidos Ingresados; sigue habiendo 5 pedidos, el 1001 conserva su número y su posición, y con `Datos.obtenerPedido(1001).telefono` se ve `+56999999999` | Aceptar lleva a `pedidos-ingresados.html`; la tabla tiene 5 pedidos, el 1001 sigue en la primera fila con teléfono +56999999999 y `Datos.obtenerPedido(1001).telefono` devuelve `+56999999999`. Con Escape también navega a Pedidos Ingresados, y el botón Atrás no vuelve a la edición (se usa `location.replace`). Sin captura | OK |
+| CP06 | Validación | Positivo | 4 y 5 | Editar el 1001, cambiar la cantidad de Arroz de 3 a 4 y enviar | El Total del 1001 en Pedidos Ingresados pasa a $8.400 y el detalle guardado tiene valorVenta $6.000 en la línea del arroz | Al cambiar la cantidad el Total en pantalla pasa a $8.400. Tras enviar, Pedidos Ingresados muestra $8.400 para el 1001; el detalle guardado es Tallarines ×2 = 2400 y Arroz ×4 = 6000, y el total guardado es 8400. Sin captura | OK |
+| CP07 | Validación | Negativo | 4 y 5 | En modo edición dejar Dirección vacía y presionar Enviar | Modal "Campos obligatorios" y Dirección resaltada; no se guarda nada | Con la Dirección vacía (y el teléfono cambiado) se abre el modal "Campos obligatorios" con "Debe completar los campos obligatorios para continuar."; Dirección muestra "Campo obligatorio." y al cerrar el modal el foco va a Dirección. El teléfono guardado sigue siendo +56911111111 (no se guardó nada). Captura: `P8-CP07-modal-campos-obligatorios.png` | OK |
+| CP08 | Validación | Negativo | 4 y 5 | En modo edición poner `maria@correo` en Correo y presionar Enviar | Error de formato en línea y no se guarda nada | Correo muestra "Correo inválido. Formato esperado: nombre@apellido.cl" en línea, no se abre ningún modal, el foco va al campo Correo y el teléfono guardado no cambia (+56911111111). Sin captura | OK |
+| CP09 | Validación | Límite | 5 | Abrir `pedidos.html?editar=9999` y `pedidos.html?editar=abc` | En ambos casos el formulario queda normal (título "Pedidos", vacío), sin errores en consola y sin el parámetro en la URL | En ambos casos el título es "Pedidos", el Nombre está vacío, la URL queda sin parámetro y no hay errores en consola. El mismo resultado se obtuvo con vacío, `0`, `01001`, `1001.0`, `1e3`, `-1`, `1001abc` y `1001%20`. Sin captura | OK |
+| CP10 | Validación | Positivo | 5 | Después de editar, abrir Pedidos desde el menú | Formulario vacío en modo normal con el título "Pedidos" | Tras actualizar el 1001 y llegar a Pedidos Ingresados, el menú "Pedidos" abre `pedidos.html` sin parámetro: título "Pedidos" y formulario vacío. Sin captura | OK |
+| CP11 | Validación | Límite | 5 | En modo edición presionar F5 | Sigue en modo edición con los datos guardados del pedido (los cambios no guardados se pierden) | Con el Nombre cambiado a "Cambiado" sin enviar, al presionar F5 sigue el título "Editar Pedido N° 1001", la URL conserva `?editar=1001`, el Nombre vuelve a "María Pérez" y el foco queda en el título. Sin captura | OK |
+| CP12 | Validación | Límite | 5 | En modo edición presionar Borrar y Confirmar; luego completar los datos y Enviar | Se vacían campos y tabla, el título sigue "Editar Pedido N° 1001" y al enviar se actualiza el mismo pedido (no se crea el 1006) | Con Borrar y Confirmar se vacían los campos y la tabla, y el título y la URL se mantienen (se probó con el 1004 y con el 1001). Al completar los datos con un producto (2 × Tallarines) y presionar Enviar se actualiza el 1001 (Ana Soto, total 2400) y la lista sigue con 5 pedidos (1001 a 1005), sin crear el 1006. Sin captura | OK |
+| CP13 | Validación | Positivo | 4 y 5 | En modo normal completar un pedido nuevo y enviar | Se crea el pedido 1006 con el modal "Pedido enviado" (regresión de P5) | Se abre el modal "Pedido enviado" con "Pedido N° 1006 enviado con éxito." y la lista pasa a 6 pedidos (1001 a 1006). Tras Aceptar, el formulario se vacía, el título sigue "Pedidos" y el foco va a Nombre. Sin captura | OK |
+| CP14 | Validación | Positivo | 5 | Editar un pedido y luego eliminar otro desde Pedidos Ingresados | Ambas acciones funcionan y la tabla muestra los datos actualizados | Se editó el 1001 (teléfono +56999999999) y desde Pedidos Ingresados se eliminó el 1003 con Confirmar. La tabla queda con 4 pedidos (1001, 1002, 1004 y 1005) y el 1001 muestra el teléfono nuevo. Sin errores en consola. Sin captura | OK |
+| CP15 | Validación | Negativo | 5 y 10 | Iniciar sesión como `admin` y abrir `views/pedidos.html?editar=1001` por URL | Modal "Acceso restringido" en el dashboard | Con sesión `admin` la página termina en `dashboard.html` y muestra el modal "Acceso restringido". Sin errores en consola. Sin captura | OK |
+| CP16 | Validación | Límite | 5 | Probar el modo edición a 375 y 320 px | Sin scroll horizontal de la página; la tabla se desplaza solo en su contenedor | A 375 px y a 320 px el ancho de la página es igual al de la ventana (375/375 y 320/320). La tabla mide 560 px dentro de un contenedor de 343 px y de 288 px con su propio scroll. Captura a 375 px: `P8-CP16-responsivo-375.png` | OK |
+| CP17 | Verificación | Positivo | 1, 2 y 10 | `git diff --ignore-space-at-eol js/layout.js js/auth.js js/auth-guard.js js/data.js js/validaciones.js js/modal.js js/pedidos-ingresados.js` | Sin cambios en los 7 archivos | Sin salida (sin cambios) en los 7 archivos. `git diff --ignore-space-at-eol --stat` solo lista `js/pedidos.js`; tampoco hubo cambios en `js/app.js`, `js/pedido-detalle.js` ni `views/pedidos.html`. Sin captura | OK |
+| CP18 | Verificación | Positivo | 5 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos y consola abierta en el modo edición | 0 resultados y consola sin errores | 0 coincidencias en `js/pedidos.js` y `views/pedidos.html`. La consola quedó sin errores al abrir el modo edición, con parámetros inválidos, al enviar, con Borrar y con el perfil admin. Sin captura | OK |
 
 ---
 
