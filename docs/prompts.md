@@ -2615,24 +2615,43 @@ Estudiantes de segundo año de Ingeniería Informática, principiantes en desarr
 ```
 
 ### Resultado generado
-
-[Pendiente: se completa después de ejecutar el prompt en Copilot.]
+Copilot extendió js/app.js (40 líneas agregadas y 4 quitadas) para mostrar las tarjetas del dashboard del perfil admin. Cambios entregados:
+- crearTarjeta recibe un sexto parámetro, rutaEnlace, que se usa como href del enlace (antes estaba fijo en "pedidos-ingresados.html"). Las dos llamadas del perfil user pasan ahora "pedidos-ingresados.html" como sexto argumento, así que sus tarjetas quedan iguales. Si textoEnlace viene vacío, el enlace sigue sin crearse.
+- Se agregó un bloque else if (sesion.perfil === "admin") a continuación del bloque del perfil user. Lee Datos.listarProductos().length y Datos.listarPedidosPorProcesar().length (una sola vez cada una) dentro de un try/catch: si la lectura falla, escribe un console.error y termina sin crear tarjetas, de modo que el encabezado ya insertado (título y saludo) se muestra igual.
+- Se crea un <div class="panel-tarjetas"> con dos tarjetas hechas con crearTarjeta: "Productos" (id titulo-tarjeta-productos, texto "registrados", enlace "Ir a productos" hacia productos.html) y "Procesamiento de Pedido" (id titulo-tarjeta-procesamiento, texto "pedidos por procesar", enlace "Ir a procesamiento" hacia procesamiento.html). El contenedor se inserta con principal.insertBefore(tarjetasAdmin, fila.nextSibling), es decir, entre la fila .panel-encabezado y el marcador .contenedor-vacio, que no se toca.
+No se modificó ningún otro archivo: views/dashboard.html, css/styles.css, js/layout.js, js/auth.js, js/auth-guard.js, js/data.js, js/validaciones.js y js/modal.js quedaron sin cambios (verificado con git diff --ignore-space-at-eol). El código no usa <style>, onclick, style="", fetch ni innerHTML, y js/app.js quedó en CRLF.
 
 ### Problemas detectados al probarlo
 
-[Pendiente: se completa después de probar el código en el navegador.]
+- No se detectaron errores en el código generado: se cumplieron las 8 condiciones del prompt, el dashboard admin coincide con MK_05 y no hubo errores en consola en ninguna de las pruebas (perfil admin y user, cifras en 12 / 5, 1 y 0, lectura de datos fallida, teclado, Atrás, 375 y 320 px).
+
 
 ### Correcciones manuales
 
+No fueron necesarias: el código generado por Copilot cumplió las condiciones del prompt y no hubo que modificar ningún archivo después del commit del código de la IA. Por eso este prompt no tiene el commit de "correciones manuales".
+
 | N° | Problema | Archivo | Corrección | Por qué |
 |----|----------|---------|------------|---------|
-| [Pendiente] | | | | |
+| – | Sin problemas que corregir | – | Sin cambios | El resultado cumple las condiciones 1 a 8 y coincide con MK_05 |
 
 ### Validación
 
-Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P14-CPxx-nombre.png`. [Pendiente: indicar cuántas capturas se incluyen.]
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P14-CPxx-nombre.png`. Se incluyen solo 4 capturas; una misma captura puede cubrir varios casos y el resto de los resultados se deja por escrito.
 
 | ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
 |----|------|------|-----|--------|--------------------|----------------|----|
-| [Pendiente] | | | | | | | |
+| CP01 | Validación | Positivo | 2 | Entrar como `admin` y abrir el dashboard (con los datos de prueba) | Como MK_05: "Panel de administrador" y el saludo en la fila superior y, debajo, dos tarjetas lado a lado: Productos con 12 "registrados" e "Ir a productos", y Procesamiento de Pedido con 5 "pedidos por procesar" e "Ir a procesamiento" | Se vio el título, el saludo "Bienvenido, Administrador Mercado Sur" (el nombre completo viene de la sesión) y las dos tarjetas con 12 y 5, sus textos y sus enlaces; las tarjetas quedaron entre el encabezado y el marcador vacío, sin ids repetidos. Captura `P14-CP01-dashboard-admin.png` | Sí |
+| CP02 | Validación | Positivo | 2 | Revisar la cifra de Productos con los datos de prueba (12 productos, uno de ellos Deshabilitado) | La cifra cuenta todos los productos, habilitados y deshabilitados: 12 | La tarjeta Productos mostró 12 aunque el producto 3004 está Deshabilitado. Sin captura | Sí |
+| CP03 | Validación | Límite | 2 | Dejar 1 solo pedido por procesar (los otros 4 con el campo `procesamiento`) y recargar el dashboard | La cifra pasa a 1 y el texto no cambia a singular: "1" y "pedidos por procesar" (condición 5 del prompt); Productos sigue en 12 | La tarjeta mostró "1" con "pedidos por procesar" y Productos siguió en 12. Sin captura | Sí |
+| CP04 | Validación | Límite | 2 | Dejar vacíos los productos y los pedidos (`ms_productos` y `ms_pedidos` en `[]`) y recargar el dashboard | Ambas tarjetas muestran "0" con su mismo texto y su mismo enlace | Las dos tarjetas mostraron "0" con "registrados" y "pedidos por procesar", y los enlaces "Ir a productos" y "Ir a procesamiento" siguieron con sus rutas. Captura `P14-CP04-cifras-cero.png` | Sí |
+| CP05 | Validación | Positivo | 2 | Desde el dashboard abrir Productos, quitar un producto de `ms_productos` desde la consola y volver con Atrás | La cifra de Productos se actualiza al volver (12 → 11) | Al volver con Atrás la tarjeta Productos mostró 11. Prueba automática en Chromium. Sin captura | Sí |
+| CP06 | Validación | Negativo | 2 | Simular una falla de datos: bloquear la carga de `data.js` y, en otra prueba, hacer que `listarPedidosPorProcesar` lance un error | El encabezado se muestra igual y no se rompe el dashboard (sin tarjetas) | En ambos casos se vieron "Panel de administrador" y el saludo, no se creó ninguna tarjeta y solo apareció el `console.error` "No se pudieron cargar las cifras del dashboard admin." escrito por el código. Sin captura | Sí |
+| CP07 | Validación | Positivo | 2 | Con teclado: foco en el título del dashboard, presionar Tab y luego Enter sobre "Ir a productos" | El orden es "Ir a productos", "Ir a procesamiento" y luego el menú; el enlace con foco muestra el anillo global y Enter abre `productos.html` | Tab llevó a "Ir a productos", luego a "Ir a procesamiento" y luego a Home; el enlace con foco mostró un anillo continuo de 3 px azul (#0057B8) y Enter abrió `productos.html`. Captura `P14-CP07-foco-enlace.png` | Sí |
+| CP08 | Validación | Positivo | 2 | Hacer clic en "Ir a procesamiento" y revisar la consola en las dos vistas de destino | Abre `procesamiento.html` y ninguna de las dos vistas muestra errores | El clic abrió `procesamiento.html`; `productos.html` y `procesamiento.html` cargaron sin errores en consola. Sin captura | Sí |
+| CP09 | Validación | Positivo | 2 | Entrar como `user` y comparar el dashboard con el de antes del P14 | Tarjetas del perfil user idénticas (mismos textos, ids, clases, enlaces y orden) y sin tarjetas del admin | El contenido del dashboard user quedó idéntico, carácter por carácter, al del código anterior: Pedidos Ingresados 5 "registrados" con "Ver pedidos" y Último pedido 1005 "ingresado" con "Ver pedido 1005", ambos hacia `pedidos-ingresados.html`. Sin captura | Sí |
+| CP10 | Validación | Negativo | 2 y 10 | Como `user`, abrir `productos.html` y `procesamiento.html` por URL | Redirige al dashboard y muestra el modal "Acceso restringido" | En ambos casos se redirigió al dashboard con el modal "Acceso restringido" y las tarjetas del user. Con servidor http el modal apareció en 30 de 30 intentos; abriendo con doble clic (`file://`) en Chromium sin interfaz faltó en 5 de 30, un comportamiento que ya existía antes del P14 (ver "Problemas detectados"). Sin captura | Sí |
+| CP11 | Validación | Positivo | 2 y 3 | Como `admin`, revisar el menú y presionar Cerrar sesión | Menú Home, Productos y Procesamiento de Pedido con Home como vista actual; Cerrar sesión borra la sesión y vuelve a `index.html` | El menú mostró esas tres opciones con Home resaltado; Cerrar sesión borró la sesión y llevó a `index.html`. Sin captura | Sí |
+| CP12 | Validación | Límite | 2 | Abrir el dashboard admin a 375 px y a 320 px | Sin scroll horizontal; las tarjetas en una sola columna | A 375 px y a 320 px el ancho de la página fue igual al de la ventana (sin scroll horizontal) y las tarjetas quedaron en una columna de 343 px y 288 px. Captura a 375 px `P14-CP12-responsivo-375.png` | Sí |
+| CP13 | Verificación | Positivo | 2 | `git diff HEAD~1 HEAD --ignore-space-at-eol --stat` y búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en `js/app.js`; consola abierta en todas las pruebas | Solo cambia `js/app.js`; 0 coincidencias; consola sin errores | Solo `js/app.js` tuvo cambios (`dashboard.html`, `styles.css`, `layout.js`, `auth.js`, `auth-guard.js`, `data.js`, `validaciones.js` y `modal.js` sin cambios); 0 coincidencias de los patrones prohibidos; consola sin errores en todas las pruebas. Sin captura | Sí |
+---
 
