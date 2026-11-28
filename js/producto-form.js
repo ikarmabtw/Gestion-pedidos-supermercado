@@ -453,7 +453,9 @@
     function limpiarFormulario() {
         var campoNumero = obtenerCampo("numero");
         var campoValor = obtenerCampo("valor");
-        var valorBloqueado = campoValor.readOnly;
+        
+        // Solo el producto en uso conserva el valor; si el bloqueo era por Estado, se vacía igual.
+        var valorBloqueado = estaEnUso;
 
         obtenerCampo("nombre").value = "";
         obtenerCampo("cantidad").value = "";

@@ -1390,3 +1390,9 @@ body[data-vista="dashboard"] .contenido-principal {
         min-height: 80px;
     }
 }
+
+/* Corrección P12: el texto escrito o cargado se ve en azul, como en MK_15, MK_30 y MK_31 */
+.form-producto .login__entrada input:not(:placeholder-shown),
+.form-producto .form-producto__selector:valid {
+    color: var(--azul-marca);
+}
