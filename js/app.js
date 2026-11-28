@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    function crearTarjeta(titulo, idTitulo, cifra, texto, textoEnlace) {
+    function crearTarjeta(titulo, idTitulo, cifra, texto, textoEnlace, rutaEnlace) {
         var tarjeta = document.createElement("section");
         tarjeta.className = "tarjeta";
         tarjeta.setAttribute("aria-labelledby", idTitulo);
@@ -24,7 +24,7 @@
         if (textoEnlace) {
             var enlace = document.createElement("a");
             enlace.className = "tarjeta__enlace";
-            enlace.href = "pedidos-ingresados.html";
+            enlace.href = rutaEnlace;
             enlace.textContent = textoEnlace;
             tarjeta.appendChild(enlace);
         }
@@ -91,7 +91,8 @@
                 "titulo-tarjeta-pedidos",
                 String(cantidadPedidos),
                 "registrados",
-                "Ver pedidos"
+                "Ver pedidos",
+                "pedidos-ingresados.html"
             ));
 
             tarjetas.appendChild(crearTarjeta(
@@ -99,10 +100,45 @@
                 "titulo-tarjeta-ultimo",
                 ultimoPedido === null ? "–" : String(ultimoPedido),
                 ultimoPedido === null ? "sin pedidos" : "ingresado",
-                ultimoPedido === null ? "" : "Ver pedido " + ultimoPedido
+                ultimoPedido === null ? "" : "Ver pedido " + ultimoPedido,
+                "pedidos-ingresados.html"
             ));
 
             principal.insertBefore(tarjetas, fila.nextSibling);
+        } else if (sesion.perfil === "admin") {
+            var cantidadProductos;
+            var cantidadPorProcesar;
+            // La fila ya está insertada; un fallo de lectura no impide mostrar el encabezado.
+            try {
+                cantidadProductos = window.Datos.listarProductos().length;
+                cantidadPorProcesar = window.Datos.listarPedidosPorProcesar().length;
+            } catch (error) {
+                console.error("No se pudieron cargar las cifras del dashboard admin.", error);
+                return;
+            }
+
+            var tarjetasAdmin = document.createElement("div");
+            tarjetasAdmin.className = "panel-tarjetas";
+
+            tarjetasAdmin.appendChild(crearTarjeta(
+                "Productos",
+                "titulo-tarjeta-productos",
+                String(cantidadProductos),
+                "registrados",
+                "Ir a productos",
+                "productos.html"
+            ));
+
+            tarjetasAdmin.appendChild(crearTarjeta(
+                "Procesamiento de Pedido",
+                "titulo-tarjeta-procesamiento",
+                String(cantidadPorProcesar),
+                "pedidos por procesar",
+                "Ir a procesamiento",
+                "procesamiento.html"
+            ));
+
+            principal.insertBefore(tarjetasAdmin, fila.nextSibling);
         }
     });
 }());
