@@ -10,13 +10,120 @@
 <body data-raiz="../" data-vista="procesamiento">
     <header id="app-header"></header>
 
-    <main id="contenido" class="contenido-principal">
-        <h1>Procesamiento de Pedido</h1>
-        <div class="contenedor-vacio"></div>
+    <main id="contenido" class="contenido-principal procesamiento">
+        <section id="paso1" aria-labelledby="titulo-paso1">
+            <h1 id="titulo-paso1" tabindex="-1">Procesamiento de Pedido</h1>
+            <p class="procesamiento__paso">Paso 1 de 2 — Listado</p>
+            <div id="tabla-pendientes-contenedor" class="tabla-pedidos-scroll"></div>
+            <p id="ayuda-seleccion" class="ayuda-seleccion">Seleccione un pedido para procesar</p>
+            <div class="pedido-acciones">
+                <button type="button" id="btn-procesar" class="boton boton--azul" disabled>Procesar</button>
+            </div>
+        </section>
+
+        <section id="paso2" aria-labelledby="titulo-paso2" hidden>
+            <h1 id="titulo-paso2" tabindex="-1"></h1>
+            <p class="procesamiento__paso">Paso 2 de 2 — Visto Bueno · Solo lectura</p>
+
+            <div class="form-pedido__rejilla">
+                <div class="form-pedido__campo">
+                    <label for="ver-nombre">Nombre completo</label>
+                    <div class="login__entrada procesamiento__lectura">
+                        <img src="../assets/img/usuario.svg" alt="" aria-hidden="true">
+                        <input type="text" id="ver-nombre" readonly aria-readonly="true">
+                    </div>
+                </div>
+                <div class="form-pedido__campo">
+                    <label for="ver-run">RUN</label>
+                    <div class="login__entrada procesamiento__lectura">
+                        <img src="../assets/img/tarjeta-id.svg" alt="" aria-hidden="true">
+                        <input type="text" id="ver-run" readonly aria-readonly="true">
+                    </div>
+                </div>
+                <div class="form-pedido__campo">
+                    <label for="ver-telefono">Teléfono</label>
+                    <div class="login__entrada procesamiento__lectura">
+                        <img src="../assets/img/telefono.svg" alt="" aria-hidden="true">
+                        <input type="text" id="ver-telefono" readonly aria-readonly="true">
+                    </div>
+                </div>
+                <div class="form-pedido__campo">
+                    <label for="ver-correo">Correo electrónico</label>
+                    <div class="login__entrada procesamiento__lectura">
+                        <img src="../assets/img/correo.svg" alt="" aria-hidden="true">
+                        <input type="text" id="ver-correo" readonly aria-readonly="true">
+                    </div>
+                </div>
+                <div class="form-pedido__campo form-pedido__campo--ancho">
+                    <label for="ver-direccion">Dirección</label>
+                    <div class="login__entrada procesamiento__lectura">
+                        <img src="../assets/img/ubicacion.svg" alt="" aria-hidden="true">
+                        <input type="text" id="ver-direccion" readonly aria-readonly="true">
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="titulo-detalle-proceso">Detalle Pedido</h2>
+            <div class="detalle-scroll">
+                <table class="tabla-detalle" aria-labelledby="titulo-detalle-proceso">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="tabla-detalle__texto-derecha">Cantidad</th>
+                            <th scope="col">Producto</th>
+                            <th scope="col" class="tabla-detalle__texto-derecha">Valor Unitario</th>
+                            <th scope="col" class="tabla-detalle__texto-derecha">Valor Venta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalle-lectura"></tbody>
+                </table>
+            </div>
+            <div class="procesamiento__total">
+                <div class="detalle-total">
+                    <label for="ver-total">Total</label>
+                    <output id="ver-total" class="detalle-total__campo"></output>
+                </div>
+            </div>
+
+            <div class="form-pedido__rejilla">
+                <div class="form-pedido__campo">
+                    <label for="select-vb">V.B. *</label>
+                    <div class="login__entrada form-producto__entrada--selector">
+                        <select id="select-vb" class="form-producto__selector" required>
+                            <option value="" selected>Seleccionar</option>
+                            <option value="Sí">Sí</option>
+                            <option value="No">No</option>
+                            <option value="Pendiente">Pendiente</option>
+                        </select>
+                        <img class="form-producto__flecha" src="../assets/img/flecha-abajo.svg" alt="" aria-hidden="true">
+                    </div>
+                </div>
+                <div class="form-pedido__campo">
+                    <label for="select-enviar">Enviar a *</label>
+                    <div id="contenedor-enviar" class="login__entrada form-producto__entrada--selector procesamiento__entrada--deshabilitada">
+                        <select id="select-enviar" class="form-producto__selector" required disabled aria-describedby="nota-enviar">
+                            <option value="" selected>Seleccionar</option>
+                            <option value="Producción">Producción</option>
+                            <option value="Bodega">Bodega</option>
+                        </select>
+                        <img class="form-producto__flecha" src="../assets/img/flecha-abajo.svg" alt="" aria-hidden="true">
+                    </div>
+                    <p id="nota-enviar" class="procesamiento__nota" aria-live="polite">Seleccione V.B. para habilitar el destino.</p>
+                </div>
+            </div>
+
+            <div class="pedido-acciones">
+                <button type="button" id="btn-volver" class="boton boton--rojo">Volver</button>
+                <button type="button" id="btn-aceptar" class="boton boton--azul" disabled>Aceptar</button>
+            </div>
+        </section>
     </main>
 
     <footer id="app-footer"></footer>
     <script src="../js/layout.js"></script>
     <script src="../js/auth.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/validaciones.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/procesamiento.js"></script>
 </body>
 </html>

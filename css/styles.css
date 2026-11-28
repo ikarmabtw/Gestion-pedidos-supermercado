@@ -597,12 +597,12 @@ button:focus-visible {
         padding-left: 16px;
     }
 
-    .modal:has(boton) .modal__acciones {
+    .modal:has(.boton) .modal__acciones {
         align-items: stretch;
         flex-direction: column;
     }
 
-    .modal:has(boton) .modal__acciones .boton {
+    .modal:has(.boton) .modal__acciones .boton {
         width: 100%;
     }
 }
@@ -1395,4 +1395,66 @@ body[data-vista="dashboard"] .contenido-principal {
 .form-producto .login__entrada input:not(:placeholder-shown),
 .form-producto .form-producto__selector:valid {
     color: var(--azul-marca);
+}
+
+/* Vista de procesamiento de pedidos */
+
+.procesamiento h1,
+.procesamiento h2,
+.procesamiento__paso {
+    overflow-wrap: anywhere;
+}
+
+.procesamiento__paso {
+    margin-bottom: 20px;
+    color: var(--texto-secundario);
+    font-size: var(--tam-texto);
+}
+
+.procesamiento__lectura {
+    border-color: var(--gris-calculado);
+    background: var(--gris-calculado);
+}
+
+.procesamiento__lectura input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--azul-marca);
+    cursor: default;
+}
+
+.procesamiento__celda-texto {
+    text-align: left;
+}
+
+.procesamiento__total {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.procesamiento .form-producto__selector:valid {
+    color: var(--azul-marca);
+}
+
+.procesamiento__entrada--deshabilitada {
+    border-color: var(--gris-calculado);
+    background: var(--gris-calculado);
+    cursor: not-allowed;
+}
+
+.procesamiento__entrada--deshabilitada .form-producto__selector {
+    cursor: not-allowed;
+}
+
+.procesamiento__nota {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-height: 40px;
+    margin: 4px 0 0;
+    color: var(--texto-secundario);
+    font-size: var(--tam-texto);
+    line-height: 20px;
 }
