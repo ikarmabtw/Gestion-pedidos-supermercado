@@ -1229,3 +1229,18 @@ button:focus-visible {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Corrección P9: el dashboard usa todo el ancho, igual que el header (MK_04 y MK_05) */
+body[data-vista="dashboard"] .contenido-principal {
+    max-width: none;
+    padding-right: 64px;
+    padding-left: 64px;
+}
+
+@media (max-width: 700px) {
+    body[data-vista="dashboard"] .contenido-principal {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}

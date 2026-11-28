@@ -1605,7 +1605,7 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P8-
 
 ## P9 - Tarjetas del dashboard del perfil user (RIU 2), opcional
 
-- **Fecha:** 28-11-2027
+- **Fecha:** 28-11-2026
 - **Herramienta:** Copilot + Claude 
 - **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 3 / RIU 2
