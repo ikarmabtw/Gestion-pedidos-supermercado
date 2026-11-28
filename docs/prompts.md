@@ -45,8 +45,8 @@ Reglas del equipo:
 | P8  |   3   | 4, 5 | Editar pedido desde Pedidos Ingresados|Completado|Carlos|
 | P9  |   3   | 2    | Tarjetas del dashboard del perfil user | Completado |Carlos|
 | P10 |   4   | 6, 7 | Base de datos del admin: ampliar window.Datos (CRUD de productos, producto en uso y estado de procesamiento del pedido)| Completado | Carlos|
-| P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | [pendiente] | [por asignar]|
-| P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| [pendiente]|[por asignar]|
+| P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | Completado | Carlos|
+| P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| [pendiente]|Carlos|
 | P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|[por asignar]|
 | P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]| [por asignar]|
 
@@ -1611,7 +1611,7 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P8-
 ## P9 - Tarjetas del dashboard del perfil user (RIU 2), opcional
 
 - **Fecha:** 28-11-2026
-- **Herramienta:** Copilot + Claude 
+- **Herramienta:** Copilot + Claude + correciones manuales
 - **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 3 / RIU 2
 - **Origen:** pendiente que dejó el P3-b ("las tarjetas con cifras se programan en los Hitos 3 y 4, cuando existan datos"). Usa los pedidos de `js/data.js`. Se alinea con MK_04. Las tarjetas del perfil admin quedan para el Hito 4.
@@ -1757,7 +1757,7 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P9-
 ## P10 - Base de datos del admin: productos, producto en uso y procesamiento de pedido (RIU 6 y 7)
 
 - **Fecha:** 28-11-2026
-- **Herramienta:** Copilot + Claude
+- **Herramienta:** Copilot + Claude 
 - **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 4 / RIU 6 y 7
 - **Origen:** primer prompt del Hito 4 (perfil admin). `window.Datos` solo tiene lectura de productos (`listarProductos` y `listarProductosPedibles`) y no guarda el resultado del procesamiento de un pedido. Sin esta base no se pueden programar la vista Productos (P11), el formulario de producto (P12), Procesamiento de Pedido (P13) ni las tarjetas del dashboard del admin (P14).
@@ -2086,3 +2086,177 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P11
 | CP19 | Verificación | Positivo | 1, 2 y 10 | `git show --stat` del commit del código de IA y `git diff --ignore-space-at-eol` de los archivos protegidos | Solo cambiaron `views/productos.html`, `js/productos.js` y `css/styles.css`; los archivos protegidos sin cambios | El commit del código de IA cambió solo esos 3 archivos (`views/productos.html` 14 inserciones y 2 eliminaciones, `js/productos.js` 194 inserciones y `css/styles.css` 55 inserciones). La comparación de los 7 archivos protegidos no muestra cambios, tampoco en `data.js`, `pedidos.js`, `pedido-detalle.js`, `pedidos-ingresados.js`, `producto-form.html` ni `procesamiento.html`. Sin captura | Sí |
 | CP20 | Verificación | Positivo | 6 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(`, `innerHTML` y `aria-checked` en `views/productos.html` y `js/productos.js`, y consola abierta en Productos | 0 resultados y consola sin errores | 0 coincidencias en los dos archivos (tampoco aparecen `localStorage` ni `sessionStorage`); consola sin errores al abrir la vista, seleccionar, eliminar, vaciar la tabla y a 375 y 320 px. Sin captura | Sí |
 ---
+
+
+
+## P12 - Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver (RIU 6.1 y 6.2)
+
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude
+- **Ejecutado por:** Carlos
+- **Hito / RIU:** Hito 4 / RIU 6, 6.1 y 6.2
+- **Origen:** tercer prompt del Hito 4 (perfil admin). Usa las funciones de productos que dejó el P10 en `js/data.js` y recibe la navegación del P11 (`producto-form.html` para Ingresar y `producto-form.html?editar=[número]` para Editar). Se alinea con MK_14, MK_15, MK_17, MK_18, MK_30 y MK_31.
+- **Archivos afectados:** `views/producto-form.html`, `js/producto-form.js` (nuevo), `css/styles.css` (solo reglas nuevas) y `assets/img/` (5 íconos nuevos: `etiqueta.svg`, `caja.svg`, `cantidad.svg`, `dolar.svg` y `candado.svg`). No se modifican los archivos protegidos, `js/validaciones.js`, `js/modal.js`, `js/data.js` ni las demás vistas.
+- **Decisiones de diseño (fuera del texto de los RIU):** (1) los RIU no definen formatos para los campos del producto; se definen aquí: Producto Número entero de 1 a 6 dígitos sin ceros a la izquierda, Nombre alfanumérico de hasta 255 caracteres, Cantidad entera de 0 a 100000 y Valor entero en CLP de 1 a 9.999.999; (2) las validaciones de producto viven en `js/producto-form.js` porque `js/validaciones.js` está protegido; (3) el selector Estado es un `<select>` nativo (los mockups muestran una lista propia con marca y candado; la lista desplegable la dibuja el navegador, y las opciones bloqueadas se marcan con `disabled`); (4) la regla "cantidad cero deshabilita automáticamente" (RIU 6) prevalece sobre el bloqueo de deshabilitar un producto en uso, porque ese bloqueo aplica solo al selector Estado; (5) el Valor se bloquea si el producto está en uso o si el Estado es Deshabilitado y el campo ya tiene un valor (así un producto nuevo no puede quedar bloqueado sin valor); (6) los mockups no muestran modales de éxito ni de error para productos; se reutilizan los textos del formulario de Pedidos ("Campos obligatorios") y se agregan "Producto guardado" y "Producto actualizado"; (7) tras guardar, Aceptar lleva a la vista Productos para ver el resultado; (8) el modal Volver se muestra siempre, aunque el formulario esté vacío (MK_18); (9) si otra pestaña eliminó el producto mientras se editaba, `Datos.guardarProducto` lo vuelve a crear con el mismo número (mismo supuesto del P8 para pedidos).
+
+### Prompt completo
+
+```
+R – ROL
+Actúa como desarrollador frontend senior experto en HTML5 semántico, CSS3 y JavaScript puro (ES6+), especializado en formularios accesibles con validación, reglas de negocio y código simple y comentado para estudiantes principiantes.
+
+E – ENFOQUE
+Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 4, perfil admin. Este prompt (P12) programa el formulario de producto, que sirve para Ingresar y para Editar un producto (RIU 6.1 y 6.2). Estado actual del proyecto (NO se reescribe):
+- Plantilla base: js/layout.js genera una sola vez el HEAD y el FOOT, arma los menús según el perfil de la sesión y marca la vista actual con aria-current="page" (en producto-form marca "Productos"). También crea el botón Cerrar sesión (id="btn-logout"). NO se modifica.
+- Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234. NO se modifica.
+- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página (document.documentElement.hidden = true) hasta su propio DOMContentLoaded, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro. Las vistas productos, producto-form y procesamiento son solo del perfil admin. Por esa razón, cualquier focus() debe ejecutarse dentro de un listener de DOMContentLoaded registrado por la vista (un focus() directo al final del body no funciona porque la página aún está oculta). NO se modifica.
+- Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>: primero layout.js y luego auth.js, y después los propios de la vista.
+- views/producto-form.html hoy tiene el <h1>Formulario de Producto</h1>, un <div class="contenedor-vacio"> (un marcador que se elimina) y solo los scripts layout.js y auth.js. js/producto-form.js no existe todavía. Tiene <body data-raiz="../" data-vista="producto-form">.
+- La vista Productos (P11) navega aquí con location.href: Ingresar va a "producto-form.html" (sin parámetros) y Editar va a "producto-form.html?editar=[número]".
+- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --gris-calculado #E5E5E5, --borde-tabla #D9D9D9, --tam-titulo 20px, --tam-texto 14px, fuente Geist local), los botones .boton con .boton--azul, .boton--rojo y .boton--borde (todos con estado :disabled), el modal (.modal*, con .modal__mensaje { overflow-wrap: anywhere }) y las reglas del formulario de Pedidos. De ellas se reutilizan, SIN modificarlas ni duplicarlas: .login__nota ("* Campos obligatorios"), .form-pedido (contenedor del formulario), .form-pedido__campo (etiqueta + entrada + mensaje de error), .login__campo, .login__entrada (campo con ícono a la izquierda, fondo --campo y anillo de foco), .login__entrada--error (borde rojo), .login__error (mensaje de error con ícono, ya reserva su altura mínima para que un error nuevo no mueva los botones), .form-pedido__alerta-entrada (ícono de alerta dentro del campo), .pedido-acciones (botones alineados a la derecha) y .detalle-solo-lectores (oculta texto solo visualmente).
+- Íconos existentes en assets/img/: alerta.svg, usuario.svg, llave.svg, ojo.svg, ojo-oculto.svg, logo.svg, facebook.svg, instagram.svg, linkedin.svg, exito.svg, tarjeta-id.svg, telefono.svg, correo.svg, ubicacion.svg, ayuda.svg, flecha-abajo.svg y flecha-arriba.svg.
+- El patrón de referencia para el comportamiento del formulario es js/pedidos.js (P5): marcar y quitar errores con alerta.svg, el modal "Campos obligatorios" al enviar con campos vacíos, validar al salir de un campo solo si no está vacío, revalidar al escribir si el campo ya tiene error, filtrar caracteres al escribir y al pegar (conservando la posición del cursor), y leer el parámetro ?editar con una regex estricta. Puedes seguir su estilo, pero este formulario es independiente: NO uses ni modifiques js/pedidos.js.
+
+Módulos compartidos (ya existen; NO se reescriben ni se modifican):
+- js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos"). Para este formulario se usan:
+  Datos.obtenerProducto(numero) devuelve una copia del producto {numero, nombre, cantidad, valor, estado} o null (compara con Number()).
+  Datos.guardarProducto(producto) guarda el producto: si el número no existe lo crea, si existe lo actualiza (conserva su posición); convierte numero, cantidad y valor con Number(); si la cantidad es 0, el estado queda siempre "Deshabilitado"; NO valida formatos ni reglas de producto en uso (eso lo hace este formulario). Devuelve una copia del producto guardado.
+  Datos.productoEnUso(numero) devuelve true si el producto aparece en el detalle de algún pedido guardado.
+  Datos.restablecer() vuelve a cargar los datos de prueba.
+- js/validaciones.js expone window.Validaciones. Para este formulario solo se usa formatearCLP(n), que devuelve texto como "$1.200". NO tiene validadores de producto y NO se modifica: las validaciones de producto se escriben dentro de js/producto-form.js.
+- js/modal.js expone window.Modal.mostrar({tipo, titulo, mensaje, textoAceptar, textoCancelar, alAceptar, alCancelar, alCerrar}). tipo es "error", "exito", "aviso" o "confirmar". Solo hay un modal abierto a la vez. Aceptar y Escape (un botón) llaman a alAceptar; Cancelar y Escape (confirmar) llaman a alCancelar; alCerrar corre siempre al cerrar. Al cerrar devuelve el foco al elemento previo salvo que un callback lo mueva.
+
+Datos de prueba (NO se cambian): 12 productos con los números 3001 a 3013 (falta el 3006). El 3004 Aceite Vegetal 900ml está "Deshabilitado" con cantidad 0. Los productos que están en uso (aparecen en el detalle de algún pedido) son 3001, 3002, 3003, 3005, 3007, 3009, 3010, 3011 y 3013. Los productos 3004, 3008 y 3012 no están en uso. Ejemplos útiles: el 3002 Tallarines 400g (cantidad 85, valor $1.200, Habilitado, en uso) y el 3008 Azúcar 1kg (cantidad 90, valor $1.390, Habilitado, no está en uso).
+
+Requerimientos que se implementan (texto del documento de requerimientos):
+- RIU 6.1, Vista Ingresar Producto: formulario con campos Producto Número, Nombre, Cantidad, Valor, Estado (selector con dos opciones: Habilitado y Deshabilitado) y botones: Borrar (con modal), Guardar y Volver (con modal).
+- RIU 6.2, Editar: cargar el mismo formulario de la Vista Productos con los datos del producto seleccionado.
+- Acciones del RIU 6 que aplican a este formulario: los productos no se podrán deshabilitar en el selector Estado de la Vista Ingresar Producto si están siendo usados en las vistas Pedidos, Pedido Ingresado o Procesamiento de Pedido. El valor de un producto se puede modificar siempre y cuando no esté deshabilitado y no sea usado en las vistas Pedidos ni en la vista Pedido Ingresado, ni mucho menos en el histórico de estas vistas. Si un producto llega a tener cantidad cero, queda deshabilitado automáticamente, impidiendo ser usado en las vistas Pedidos, Pedido Ingresado o Procesamiento de Pedido.
+- RIU 8 y 10: el formulario es solo del perfil admin; el perfil user no puede acceder a él.
+
+Mockups de referencia:
+- MK_14 (Ingresar Producto, vacío): título "Ingresar Producto"; "* Campos obligatorios"; cinco campos en una sola columna, con su etiqueta con asterisco y el placeholder: "Producto Número *" ("Ej.: 3001", ícono de etiqueta), "Nombre *" ("Ej.: Leche Entera 1L", ícono de caja), "Cantidad *" ("Ej.: 120", ícono de cuadrícula), "Valor *" ("Ej.: $1.190", ícono de $) y "Estado *" (selector a todo el ancho con el texto "Seleccionar" y una flecha a la derecha). Abajo a la derecha, los botones Borrar (rojo), Guardar (azul) y Volver (rojo).
+- MK_15 (Editar Producto 3001): título "Editar Producto"; los campos con los datos cargados (texto azul): Producto Número 3001 BLOQUEADO (fondo gris #E5E5E5 y un candado gris a la derecha), Nombre "Leche Entera 1L", Cantidad 120, Valor "$1.190" BLOQUEADO (gris con candado) y Estado "Habilitado"; debajo del selector la nota "Producto en uso: no se puede modificar el valor ni deshabilitar".
+- MK_17 (modal de Borrar): ícono de alerta, título "Vaciar formulario", mensaje "¿Desea vaciar los campos?" y botones Cancelar y Confirmar.
+- MK_18 (modal de Volver): ícono de alerta, título "Descartar cambios", mensaje "¿Está seguro de que desea descartar los cambios? Los datos ingresados no se guardarán." y botones Cancelar y Confirmar.
+- MK_30 (Ingresar con cantidad 0): Producto Número 3006, Nombre "Jugo de Naranja 1L", Cantidad 0 y Valor "$1.350" BLOQUEADO (gris con candado); Estado "Deshabilitado" con la opción Habilitado bloqueada (gris con candado); debajo la nota "Con cantidad 0 el producto se deshabilita automáticamente".
+- MK_31 (Editar el 3002, en uso): Producto Número 3002 y Valor "$1.200" bloqueados, Estado "Habilitado" con la opción Deshabilitado bloqueada, y la nota "Producto en uso: no se puede modificar el valor ni deshabilitar".
+
+Restricciones técnicas:
+- HTML5, CSS3 y JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server y los archivos comparten objetos globales (window.Datos, window.Validaciones, window.Modal).
+- Prohibido CSS o JS embebido: nada de <style>, <script> con código dentro del HTML, atributos onclick ni style="". Para cambiar estilos desde JS usa clases CSS.
+- Prohibido usar fetch(). Prohibido usar innerHTML: crea los elementos con createElement y textContent.
+- Prohibido guardar datos en sessionStorage o localStorage desde esta vista: toda lectura y escritura de productos pasa por window.Datos.
+- Rutas relativas: en views/ llevan ../ y se leen de data-raiz.
+- Tokens de diseño existentes; no agregues colores fuera de los tokens.
+- Comentarios en español y código simple, con funciones pequeñas y nombres claros.
+
+C – CLARIDAD EN LA TAREA
+Programa el formulario de producto. No modifiques js/layout.js, js/auth.js, js/auth-guard.js, js/app.js, js/data.js, js/validaciones.js ni js/modal.js. No modifiques js/pedidos.js, js/pedido-detalle.js, js/pedidos-ingresados.js ni js/productos.js. Usa window.Datos, window.Validaciones y window.Modal. Cumple estas condiciones verificables:
+
+1. views/producto-form.html (completo): se mantienen <body data-raiz="../" data-vista="producto-form">, el header, el footer y auth-guard.js en el <head>; después de layout.js y auth.js se agregan data.js, validaciones.js, modal.js y producto-form.js (en ese orden). Dentro de <main id="contenido" class="contenido-principal">: <h1 id="titulo-producto" tabindex="-1">Ingresar Producto</h1>, <p class="login__nota">* Campos obligatorios</p> y <form id="form-producto" class="form-pedido" novalidate> con estos campos, uno debajo de otro (una sola columna, sin la rejilla de dos columnas del formulario de Pedidos), cada uno con la estructura del formulario de Pedidos (div.login__campo.form-pedido__campo con <label for>, un div.login__entrada y un <p class="login__error" id="error-[id]" aria-live="polite">):
+   - Producto Número: <input id="numero" type="text" inputmode="numeric" maxlength="6" placeholder="Ej.: 3001" required> con el ícono ../assets/img/etiqueta.svg.
+   - Nombre: <input id="nombre" type="text" maxlength="255" placeholder="Ej.: Leche Entera 1L" required> con el ícono ../assets/img/caja.svg.
+   - Cantidad: <input id="cantidad" type="text" inputmode="numeric" maxlength="6" placeholder="Ej.: 120" required> con el ícono ../assets/img/cantidad.svg.
+   - Valor: <input id="valor" type="text" inputmode="numeric" maxlength="10" placeholder="Ej.: $1.190" required> con el ícono ../assets/img/dolar.svg.
+   - Estado: <select id="estado" required> con las opciones <option value="" selected>Seleccionar</option>, <option value="Habilitado">Habilitado</option> y <option value="Deshabilitado">Deshabilitado</option>, dentro de un div.login__entrada sin ícono a la izquierda (a todo el ancho, MK_14), con una flecha a la derecha (img ../assets/img/flecha-abajo.svg, alt="" y aria-hidden="true"). Debajo del selector va <p id="nota-estado" class="form-producto__nota" aria-live="polite"></p> (vacío por defecto) que muestra las notas de la condición 4; el select la referencia con aria-describedby.
+   Todos los íconos son <img alt="" aria-hidden="true">. Los placeholders son los de MK_14. Al final, <div class="pedido-acciones"> con <button type="button" id="btn-borrar" class="boton boton--rojo">Borrar</button>, <button type="submit" id="btn-guardar" class="boton boton--azul">Guardar</button> y <button type="button" id="btn-volver" class="boton boton--rojo">Volver</button>, en ese orden. Elimina el <div class="contenedor-vacio"> (era solo un marcador).
+
+2. Modos Ingresar y Editar (RIU 6.1 y 6.2). El modo se decide con el parámetro ?editar de la URL, sin guardar nada en sessionStorage ni en localStorage:
+   - Sin parámetro: modo Ingresar. Título "Ingresar Producto", formulario vacío y Estado en "Seleccionar".
+   - Con ?editar=[número]: lee el parámetro con la regex estricta /^[1-9]\d*$/ (no solo Number()). Si el valor es válido y Datos.obtenerProducto(Number(valor)) devuelve un producto, modo Editar: título "Editar Producto" y los campos cargados con los datos del producto (Valor con Validaciones.formatearCLP, por ejemplo "$1.200"). Si el parámetro es inválido (vacío, "abc", "0", "01001", "1001.0", "1e3") o el producto no existe, la vista queda en modo Ingresar y la URL se limpia con history.replaceState(null, "", location.pathname).
+   - El título (que recibe tabindex="-1") y la carga de datos se hacen dentro de un listener de DOMContentLoaded (por el control de acceso, ver el Enfoque). En modo Editar, tras mostrar la página el foco pasa al <h1>. Si document.documentElement.hidden sigue en true en ese momento, no se hace nada (el control de acceso está bloqueando la vista).
+   - F5 en modo Editar mantiene el modo y vuelve a cargar los datos guardados del producto.
+
+3. Campos y validaciones (RIU 6.1). Los RIU no definen formatos para los campos del producto; estos son los de este prompt. Todos son obligatorios. Escribe las validaciones como funciones dentro de js/producto-form.js (cada una devuelve {valido, mensaje}, igual que Validaciones). Se valida el texto sin espacios al inicio y al final:
+   - Producto Número: solo dígitos; entero de 1 a 6 dígitos sin ceros a la izquierda (regex /^[1-9]\d{0,5}$/). Mensajes: "Campo obligatorio." y "Ingrese un número entero de hasta 6 dígitos, sin ceros a la izquierda." En modo Ingresar, si Datos.obtenerProducto(número) ya existe: "Ya existe un producto con ese número." (se revisa al salir del campo y al guardar). En modo Editar el campo no se valida porque está bloqueado.
+   - Nombre: máximo 255 caracteres; solo letras (con tildes y ñ), dígitos, espacios y los símbolos . , - / ( ) % ° (regex /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9 .,\-\/()%°]+$/) y debe contener al menos una letra. Mensajes: "Campo obligatorio.", "Máximo 255 caracteres." y "Nombre inválido. Use letras, números y . , - / ( ) % °". (Los nombres de prueba "Coca-Cola 1.5L", "Huevos Blancos x12" y "Pan de Molde 500g" deben ser válidos.)
+   - Cantidad: solo dígitos; entero de 0 a 100000. Mensajes: "Campo obligatorio." y "Ingrese un número entero entre 0 y 100000." El 0 es válido (deshabilita el producto, condición 4).
+   - Valor: se escribe en pesos chilenos enteros, de $1 a $9.999.999. El campo acepta solo dígitos, el símbolo $ y el punto (el resto de los caracteres se filtra al escribir y al pegar). El valor es el número que resulta de quitar todo lo que no sea dígito. Mensajes: "Campo obligatorio." y "Ingrese un valor entre $1 y $9.999.999." Para mostrar el valor ya existente de inmediato: al cargar el producto, al salir del campo con un valor válido y al volver a mostrarlo, se ve con Validaciones.formatearCLP (por ejemplo "$1.190"); al entrar al campo (foco) se muestran solo los dígitos para poder editarlo.
+   - Estado: obligatorio; debe ser "Habilitado" o "Deshabilitado". Mensaje: "Campo obligatorio."
+   Los campos Producto Número, Cantidad y Valor filtran los caracteres no permitidos al escribir y al pegar (conservando la posición del cursor y respetando maxlength), igual que el formulario de Pedidos; Nombre filtra los caracteres que no estén en su lista permitida.
+
+4. Reglas de bloqueo, Estado y cantidad cero (RIU 6). Escribe una sola función (por ejemplo actualizarBloqueos) que se ejecuta al cargar el producto y cada vez que cambian Cantidad, Valor o Estado, y que aplica estas reglas:
+   a) Producto Número: en modo Editar queda BLOQUEADO siempre (atributo readonly, fondo --gris-calculado, ícono de candado a la derecha, MK_15). En modo Ingresar es editable.
+   b) "En uso": en modo Editar se consulta Datos.productoEnUso(número) al cargar y de nuevo al guardar. Si está en uso: el Valor queda bloqueado (readonly, gris, con candado, MK_31), la opción "Deshabilitado" del selector Estado queda bloqueada (disabled) y la nota de Estado muestra "Producto en uso: no se puede modificar el valor ni deshabilitar".
+   c) Valor bloqueado por Estado: el Valor también queda bloqueado (readonly, gris, con candado, MK_30) cuando el Estado es "Deshabilitado" y el campo Valor ya tiene contenido. Si el Valor está vacío no se bloquea, para que un producto nuevo no quede sin poder completar su valor. Un campo bloqueado no se puede cambiar, pero conserva su texto y se puede leer con lector de pantalla (readonly + aria-readonly="true"). Cuando el bloqueo desaparece, el campo vuelve a su aspecto normal y su ícono de candado se quita.
+   d) Cantidad cero (RIU 6): cuando el campo Cantidad vale 0 (texto "0" o "00", con el valor numérico 0), el Estado pasa automáticamente a "Deshabilitado", la opción "Habilitado" queda bloqueada (disabled) y la nota de Estado muestra "Con cantidad 0 el producto se deshabilita automáticamente" (MK_30). Cuando la cantidad deja de ser 0, la opción "Habilitado" se vuelve a habilitar, pero el Estado se queda como está (no vuelve solo a Habilitado) y esa nota desaparece.
+   e) Si se cumplen b) y d) a la vez (producto en uso al que se le pone cantidad 0), prevalece d): el Estado queda "Deshabilitado" (la regla de cantidad cero es del RIU 6 y el bloqueo de deshabilitar aplica solo al selector). La nota muestra los dos textos, uno debajo del otro.
+   f) Al guardar, aunque el Estado esté bloqueado por d), si la cantidad es 0 el estado guardado es siempre "Deshabilitado" (Datos.guardarProducto lo fuerza además).
+   g) Aunque un campo bloqueado se manipule desde las herramientas del navegador, al guardar el Valor de un producto en uso se toma del producto guardado (Datos.obtenerProducto), no del campo; y si el producto está en uso, su estado guardado era "Habilitado", su cantidad es mayor que 0 y el Estado elegido es "Deshabilitado", se marca el error del Estado "Producto en uso: no se puede deshabilitar." y no se guarda.
+
+5. Guardar (RIU 6.1). El botón Guardar es type="submit" del formulario (Enter dentro de un campo también envía). Al enviar:
+   - Valida los 5 campos. Si hay campos vacíos, muestra Modal.mostrar({tipo: "error", titulo: "Campos obligatorios", mensaje: "Debe completar los campos obligatorios para continuar.", textoAceptar: "Aceptar", alCerrar: ...}) y marca cada campo vacío con "Campo obligatorio."; al cerrar el modal el foco pasa al primer campo con error.
+   - Si no hay vacíos pero hay errores de formato o de regla (incluido el número duplicado), no muestra modal: marca los errores en sus campos y lleva el foco al primer campo con error.
+   - Si todo es válido, llama a Datos.guardarProducto({numero, nombre, cantidad, valor, estado}) con numero, cantidad y valor como números, y el nombre sin espacios al inicio y al final. En modo Editar, el número es el del producto cargado.
+   - Después de guardar, muestra Modal.mostrar({tipo: "exito", ...}): en modo Ingresar, título "Producto guardado" y mensaje "Producto [número] guardado con éxito."; en modo Editar, título "Producto actualizado" y mensaje "Producto [número] actualizado con éxito.". En ambos casos el botón es "Aceptar". Con Aceptar o con Escape se navega a productos.html con window.location.replace("productos.html") (para que Atrás no vuelva al formulario).
+   - Los productos con cantidad 0 se guardan como "Deshabilitado" (condición 4f).
+
+6. Borrar (RIU 6.1, con modal): abre Modal.mostrar({tipo: "confirmar", titulo: "Vaciar formulario", mensaje: "¿Desea vaciar los campos?", textoCancelar: "Cancelar", textoAceptar: "Confirmar"}) (MK_17). Con Cancelar o Escape no pasa nada y los datos se mantienen. Con Confirmar se vacían los campos editables (Nombre, Cantidad, Estado vuelve a "Seleccionar", y Producto Número y Valor solo si no están bloqueados), se quitan todos los errores y las notas, se vuelve a ejecutar actualizarBloqueos, y el foco pasa al primer campo editable. En modo Editar, el Producto Número y el Valor bloqueados NO se vacían y el título no cambia. Borrar no guarda nada.
+
+7. Volver (RIU 6.1, con modal): abre SIEMPRE (aunque el formulario esté vacío, MK_18) Modal.mostrar({tipo: "confirmar", titulo: "Descartar cambios", mensaje: "¿Está seguro de que desea descartar los cambios? Los datos ingresados no se guardarán.", textoCancelar: "Cancelar", textoAceptar: "Confirmar"}). Con Cancelar o Escape no pasa nada y el formulario queda como está. Con Confirmar se navega a productos.html con window.location.replace("productos.html") sin guardar nada.
+
+8. Errores y foco (lecciones de los prompts anteriores):
+   - Marcar un error agrega la clase .login__entrada--error, el ícono de alerta dentro del campo (.form-pedido__alerta-entrada), el mensaje con ícono en el <p class="login__error">, aria-invalid="true" y aria-describedby al mensaje; quitarlo revierte todo. En el selector Estado, el ícono de alerta no debe tapar la flecha (colócalo a la izquierda de la flecha).
+   - Salir (blur) de un campo vacío NO borra un error marcado al enviar; solo se valida al salir de un campo con contenido.
+   - Si un campo ya tiene error, se vuelve a validar al escribir, de modo que el mensaje se actualice o desaparezca en cuanto el valor es correcto (sin mensajes desactualizados). Al cambiar el selector Estado también se vuelve a validar si tenía error.
+   - Un error nuevo no cambia el alto de las filas ni mueve los botones Borrar, Guardar y Volver (el .login__error reserva su altura mínima y las notas del Estado también deben reservar su espacio en el diseño, de modo que mostrar u ocultar una nota no desplace los botones): un cambio de posición haría que se pierda un clic.
+   - Después de cerrar cualquier modal, el foco queda en el elemento que tenía antes (el botón que lo abrió), salvo los casos indicados arriba.
+
+9. js/producto-form.js (completo): función autoejecutable con "use strict" que solo actúa si data-vista es "producto-form". Funciones pequeñas con nombres claros (por ejemplo leerParametroEditar, cargarProducto, validarNumero, validarNombre, validarCantidad, validarValor, validarEstado, marcarError, quitarError, actualizarBloqueos, guardarProducto, confirmarBorrado y confirmarVolver). Los datos se leen de Datos al cargar la vista. No usa localStorage ni sessionStorage.
+
+10. Íconos nuevos en assets/img/ (SVG simples, de un solo color, sin scripts, sin texto, cuadrados con viewBox "0 0 24 24", con trazo de 2 px sin relleno): etiqueta.svg (etiqueta de precio o tag), caja.svg (caja o archivador), cantidad.svg (cuadrícula de 4 cuadrados), dolar.svg (símbolo $) y candado.svg (candado cerrado). Los cuatro primeros en azul #0057B8 y el candado en gris #9E9E9E. Siguen el estilo de los íconos existentes de assets/img/.
+
+11. css/styles.css: agrega solo las reglas nuevas necesarias al final del archivo, con clases que empiecen con .form-producto, sin cambiar ninguna regla existente. Reutiliza .form-pedido*, .login__*, .pedido-acciones, .boton*, los tokens y el anillo de foco existente. Lo nuevo es: (a) el estilo del <select> dentro de .login__entrada (sin borde, fondo transparente, ancho completo, el mismo tamaño y fuente que los campos de texto, sin la flecha nativa del navegador, con el anillo de foco igual al de los demás campos y con el texto del placeholder "Seleccionar" en --texto-secundario) y la posición de la flecha de assets/img/flecha-abajo.svg a la derecha sin bloquear el clic; (b) .form-producto__entrada--bloqueada: fondo y borde --gris-calculado y texto azul --azul-marca (MK_15), con el candado a la derecha; (c) .form-producto__nota: texto en --texto-secundario y --tam-texto que reserva su espacio (altura mínima de una línea) para que no desplace los botones; (d) los estilos del <option> bloqueado en gris. Todos los campos y el selector ocupan el ancho completo del formulario (MK_14).
+
+12. Accesibilidad y responsivo: contraste mínimo WCAG AA en los textos activos. Cada campo tiene su <label for>; los campos bloqueados se anuncian como de solo lectura; las notas del Estado se anuncian con aria-live; los errores con aria-invalid y aria-describedby. El orden de Tab es Producto Número (solo en Ingresar), Nombre, Cantidad, Valor (si no está bloqueado), Estado, Borrar, Guardar y Volver. En anchos de 375 y 320 px el formulario no tiene scroll horizontal: los botones pasan uno debajo del otro siguiendo el comportamiento que ya tienen los botones del formulario de Pedidos (.pedido-acciones). Un nombre de 255 caracteres sin espacios no rompe el formulario ni los modales.
+
+13. Acceso (RIU 8 y 10): la vista ya está protegida por js/auth-guard.js (sin sesión no se muestra; el perfil user ve "Acceso restringido"). No lo reprogrames; solo verifícalo en la checklist.
+
+14. Verificación (no programes nada nuevo): confirma en la checklist que el menú del perfil admin (con "Productos" marcado como actual), el botón Cerrar sesión y el bloqueo del perfil user siguen funcionando sin cambios, que la vista Productos (P11) sigue funcionando y que sus botones Ingresar y Editar llegan a este formulario con la URL correcta.
+
+15. Fuera de alcance (no lo programes): la vista Productos (P11, ya terminada), la vista Procesamiento de Pedido (P13), las tarjetas del dashboard del admin (P14), cualquier cambio en js/data.js o js/validaciones.js, el descuento de stock al enviar pedidos y las vistas del perfil user.
+
+RAZONAMIENTO PASO A PASO
+Antes de escribir el código, explica brevemente en una lista numerada:
+1. Cómo decides el modo (Ingresar o Editar) con la regex estricta del parámetro y qué haces cuando el parámetro es inválido o el producto no existe.
+2. Cómo organizas las validaciones de producto dentro de js/producto-form.js y por qué no se modifica js/validaciones.js.
+3. Cómo funciona actualizarBloqueos: qué reglas combina (producto en uso, Estado Deshabilitado, cantidad 0) y en qué orden las aplica, incluido el caso en que se cumplen varias a la vez.
+4. Cómo muestras y lees el Valor (formateado en CLP al mostrarse y solo dígitos al editarse).
+5. Cómo evitas que mostrar un error o una nota desplace los botones, y cómo manejas el foco después de cada modal y al cargar la vista (por el control de acceso).
+Después de esta explicación, entrega el código.
+
+E – ESTRUCTURA (FORMATO DE SALIDA)
+Entrega cada archivo en un bloque de código separado, encabezado por su ruta exacta:
+- views/producto-form.html (completo).
+- js/producto-form.js (completo).
+- css/styles.css (solo las reglas nuevas, indicando que se agregan al final).
+- assets/img/etiqueta.svg, assets/img/caja.svg, assets/img/cantidad.svg, assets/img/dolar.svg y assets/img/candado.svg (completos).
+Comentarios claros en español dentro del código. Confirma en una línea que no se modificó ningún otro archivo. Al final agrega:
+(a) Una lista breve de supuestos técnicos.
+(b) Una checklist que verifique una por una las 15 condiciones de la sección C.
+
+T – TONO
+Profesional, claro y funcional. Explicaciones breves y directas, sin relleno. No agregues elementos, textos ni reglas que no estén justificados por los requerimientos, los mockups o este prompt.
+
+A – AUDIENCIA
+Estudiantes de segundo año de Ingeniería Informática, principiantes en desarrollo web, que van a leer, probar y corregir el código a mano. Por eso: simple y comentado. Los usuarios finales son personal de una cadena de supermercados con distintos niveles de experiencia tecnológica.
+```
+
+### Resultado generado
+
+### Problemas detectados al probarlo
+
+### Correcciones manuales
+
+| N° | Problema | Archivo | Corrección | Por qué |
+|----|----------|---------|------------|---------|
+| 1 | | | | |
+
+### Validación
+
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P12-CPxx-nombre.png`.
+
+| ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
+|----|------|------|-----|--------|--------------------|----------------|----|
+| CP01 | | | | | | | |
