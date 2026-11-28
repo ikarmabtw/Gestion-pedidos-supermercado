@@ -42,7 +42,7 @@ Reglas del equipo:
 | P5  |   3   | 4    | Vista Pedidos: formulario de cliente, validaciones y modales| Completado| Carlos|
 | P6  |   3   | 4, 6 | Vista Pedidos Detalle Pedido (buscador, cálculos en CLP, filas y total)| Completado| Carlos|
 | P7  |   3   | 5, 9 | Vista Pedidos Ingresados: tabla, selección única y eliminar| Completado | Carlos|
-| P8  |   3   | 4, 5 | Editar pedido desde Pedidos Ingresados|[pendiente]|[por asignar]|
+| P8  |   3   | 4, 5 | Editar pedido desde Pedidos Ingresados|Completado|Carlos|
 | P9  |   3   | 2    | Tarjetas del dashboard del perfil user | [pendiente] | [por asignar] |
 
 
@@ -1605,9 +1605,9 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P8-
 
 ## P9 - Tarjetas del dashboard del perfil user (RIU 2), opcional
 
-- **Fecha:** [pendiente]
-- **Herramienta:** [pendiente]
-- **Ejecutado por:** [por asignar]
+- **Fecha:** 28-11-2027
+- **Herramienta:** Copilot + Claude 
+- **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 3 / RIU 2
 - **Origen:** pendiente que dejó el P3-b ("las tarjetas con cifras se programan en los Hitos 3 y 4, cuando existan datos"). Usa los pedidos de `js/data.js`. Se alinea con MK_04. Las tarjetas del perfil admin quedan para el Hito 4.
 - **Archivos afectados:** `js/app.js` (se extiende) y `css/styles.css` (solo reglas nuevas). No se modifican `js/layout.js`, `js/auth.js`, `js/auth-guard.js` ni los módulos del P4.
@@ -1624,17 +1624,16 @@ Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Merc
 - Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234 (el user se llama "User Mercado Sur"). NO se modifica.
 - Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página hasta confirmar el acceso, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro (el perfil user solo puede usar dashboard, pedidos y pedidos-ingresados). NO se modifica.
 - Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> (dashboard, pedidos, pedidos-ingresados, productos, producto-form o procesamiento) y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>: primero layout.js y luego auth.js, y después los propios de la vista.
-- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --tam-titulo 20px, --tam-texto 14px, fuente Geist local) y estas clases: .contenido-principal, .login__campo (etiqueta + campo), .login__entrada (campo con ícono a la izquierda y borde azul al enfocar), .login__error, .login__nota ("* Campos obligatorios"), .modal-capa, .modal, .modal__icono, .modal__titulo, .modal__mensaje, .modal__acciones, .panel-encabezado y .panel-bienvenida.
-- Íconos existentes en assets/img/: alerta.svg, usuario.svg, llave.svg, ojo.svg, ojo-oculto.svg, logo.svg, facebook.svg, instagram.svg y linkedin.svg.
-- js/app.js solo actúa en el dashboard (data-vista="dashboard") con sesión válida: cambia el <h1> a "Panel de usuario" o "Panel de administrador", lo agrupa en una fila .panel-encabezado con el saludo "Bienvenido, nombre" (.panel-bienvenida) y NO programa las tarjetas. views/dashboard.html ya carga data.js antes de app.js (P4).
+- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --tam-titulo 20px, --tam-texto 14px, fuente Geist local) y estas clases: .contenido-principal, .contenedor-vacio (marcador de 40 px de alto), .login__campo (etiqueta + campo), .login__entrada (campo con ícono a la izquierda y borde azul al enfocar), .login__error, .login__nota ("* Campos obligatorios"), .modal-capa, .modal, .modal__icono, .modal__titulo, .modal__mensaje, .modal__acciones, .panel-encabezado y .panel-bienvenida. Los enlaces (a) heredan el color del texto y ya tienen un anillo de foco global (a:focus-visible: contorno de 3 px en --azul-marca).
+- js/app.js solo actúa en el dashboard (data-vista="dashboard") con sesión válida: cambia el <h1> a "Panel de usuario" o "Panel de administrador", lo agrupa en una fila .panel-encabezado con el saludo "Bienvenido, nombre" (.panel-bienvenida), la inserta al principio de <main id="contenido"> y NO programa las tarjetas. En este prompt js/app.js SÍ se extiende (es el único archivo JS que se modifica). views/dashboard.html ya carga data.js antes de app.js (P4) y trae, después del <h1>, un <div class="contenedor-vacio"> que NO se modifica ni se elimina.
 
 Módulos compartidos que entregó el P4 (ya existen; NO se reescriben ni se modifican):
 - js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos", en JSON):
   Datos.listarProductos() devuelve una copia del arreglo de productos {numero, nombre, cantidad, valor, estado} (estado: "Habilitado" o "Deshabilitado").
   Datos.listarProductosPedibles() devuelve solo los productos con estado "Habilitado" y cantidad mayor que 0.
   Datos.listarPedidos() devuelve una copia del arreglo de pedidos, ordenado por numero ascendente.
-  Datos.obtenerPedido(numero) devuelve el pedido o null.
-  Datos.guardarPedido(pedido) si pedido.numero es null crea el pedido con el siguiente número (mínimo 1001); si el número ya existe, lo actualiza; devuelve el pedido guardado.
+  Datos.obtenerPedido(numero) devuelve el pedido o null (compara con Number()).
+  Datos.guardarPedido(pedido) si pedido.numero es null crea el pedido con el siguiente número (mínimo 1001); si el número ya existe, lo actualiza; si se entrega un número que no existe, crea el pedido con ese mismo número; devuelve el pedido guardado.
   Datos.eliminarPedido(numero) devuelve true o false.
   Datos.calcularTotal(detalle) devuelve la suma de valorVenta.
   Datos.restablecer() vuelve a cargar los datos de prueba.
@@ -1649,7 +1648,7 @@ Requerimientos que se implementan (texto del documento de requerimientos):
 - RIU 9: el perfil user solo ve Home, Pedidos y Pedidos Ingresados.
 
 Mockups de referencia:
-- MK_04 (dashboard user): debajo del encabezado, dos tarjetas lado a lado con borde fino y esquinas redondeadas. Tarjeta 1: título "Pedidos Ingresados", una cifra grande en azul (5), el texto "registrados" y el enlace subrayado "Ver pedidos". Tarjeta 2: título "Último pedido", una cifra grande en azul (1005), el texto "ingresado" y el enlace subrayado "Ver pedido 1005".
+- MK_04 (dashboard user): debajo del encabezado, dos tarjetas lado a lado con borde fino y esquinas redondeadas. Tarjeta 1: título "Pedidos Ingresados", una cifra grande en azul (5), el texto "registrados" y el enlace subrayado "Ver pedidos". Tarjeta 2: título "Último pedido", una cifra grande en azul (1005), el texto "ingresado" y el enlace subrayado "Ver pedido 1005". Medidas tomadas del mockup en su tamaño real (lienzo de 1920 px): separación entre tarjetas 24 px, relleno 32 px, borde de 1 px en #E5EBF3, esquinas de 8 px, título de 20 px, cifra de 72 px, texto de 14 px, enlace de 16 px y alto de cada tarjeta de unos 232 px.
 
 Restricciones técnicas:
 - HTML5, CSS3 y JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server y los archivos comparten objetos globales (window.Datos, window.Validaciones, window.Modal).
@@ -1661,26 +1660,34 @@ Restricciones técnicas:
 - Comentarios en español y código simple, con funciones pequeñas y nombres claros.
 
 C – CLARIDAD EN LA TAREA
-Programa las tarjetas del dashboard del perfil user. No modifiques js/layout.js, js/auth.js, js/auth-guard.js ni los módulos compartidos del P4. No programes las tarjetas del perfil admin (son del Hito 4) y no cambies el encabezado del dashboard ni el modal de acceso restringido. Cumple estas condiciones verificables:
+Programa las tarjetas del dashboard del perfil user. Los únicos archivos que se modifican son js/app.js (se extiende) y css/styles.css (solo reglas nuevas al final). No modifiques views/dashboard.html, js/layout.js, js/auth.js, js/auth-guard.js ni los módulos compartidos del P4. No programes las tarjetas del perfil admin (son del Hito 4) y no cambies el encabezado del dashboard ni el modal de acceso restringido. Cumple estas condiciones verificables:
 
-1. En js/app.js (completo, con lo que ya tiene más lo nuevo): solo cuando data-vista es "dashboard" y el perfil de la sesión es "user", crea con createElement, debajo del encabezado y dentro de <main id="contenido">, un contenedor .panel-tarjetas con dos tarjetas (<section class="tarjeta" aria-labelledby="...">). Con el perfil admin no se crea ninguna tarjeta.
+1. En js/app.js (completo, con lo que ya tiene más lo nuevo, sin cambiar el código existente del encabezado): solo cuando data-vista es "dashboard" y el perfil de la sesión es "user", crea con createElement un contenedor <div class="panel-tarjetas"> con dos tarjetas (<section class="tarjeta" aria-labelledby="...">) y colócalo dentro de <main id="contenido"> justo después de la fila .panel-encabezado, es decir, antes del marcador .contenedor-vacio, que se deja donde está (por ejemplo con principal.insertBefore(contenedor, fila.nextSibling)). No uses appendChild al final de <main>, porque las tarjetas quedarían debajo del marcador y con un hueco de 40 px. Con el perfil admin no se crea ninguna tarjeta. Usa una función pequeña para crear cada tarjeta y no repitas el código de las dos.
 
-2. Tarjeta "Pedidos Ingresados": <h2> con el título, la cifra Datos.listarPedidos().length (en un <p class="tarjeta__cifra">), el texto "registrados" y un enlace <a href="pedidos-ingresados.html"> con el texto "Ver pedidos".
+2. Tarjeta "Pedidos Ingresados" (el id del <h2> es "titulo-tarjeta-pedidos" y el de aria-labelledby de la sección es el mismo): <h2> con el título, la cifra Datos.listarPedidos().length en un <p class="tarjeta__cifra">, el texto "registrados" en un <p class="tarjeta__texto"> y un enlace <a class="tarjeta__enlace" href="pedidos-ingresados.html"> con el texto "Ver pedidos".
 
-3. Tarjeta "Último pedido": <h2> con el título, la cifra con el mayor número de pedido (el último de Datos.listarPedidos(), que va ordenado ascendente), el texto "ingresado" y un enlace <a href="pedidos-ingresados.html"> con el texto "Ver pedido [número]". El enlace lleva a la vista Pedidos Ingresados sin seleccionar nada.
-- Si no hay pedidos: la primera tarjeta muestra la cifra "0" con el texto "registrados"; la segunda muestra el guion "–" como cifra, el texto "sin pedidos" y no muestra enlace.
+3. Tarjeta "Último pedido" (id del <h2>: "titulo-tarjeta-ultimo"): <h2> con el título, la cifra con el mayor número de pedido (el último de Datos.listarPedidos(), que va ordenado ascendente) en un <p class="tarjeta__cifra">, el texto "ingresado" en un <p class="tarjeta__texto"> y un enlace <a class="tarjeta__enlace" href="pedidos-ingresados.html"> con el texto "Ver pedido [número]". El enlace lleva a la vista Pedidos Ingresados sin seleccionar nada.
+- Si no hay pedidos: la primera tarjeta muestra la cifra "0" con el texto "registrados" y su enlace; la segunda muestra el guion "–" como cifra, el texto "sin pedidos" y no muestra enlace.
 
-4. Datos al día: las cifras se calculan al cargar el dashboard y también cuando la página se restaura con el botón Atrás (el guardia ya recarga la página en ese caso, no repitas ese código). Las cifras salen de Datos; no las escribas fijas.
+4. Datos al día: las cifras se calculan al cargar el dashboard y también cuando la página se restaura con el botón Atrás (el guardia ya recarga la página en ese caso, no repitas ese código). Las cifras salen de Datos (llama a Datos.listarPedidos() una sola vez); no las escribas fijas.
 
-5. css/styles.css: agrega solo las reglas nuevas (.panel-tarjetas, .tarjeta, .tarjeta h2, .tarjeta__cifra, .tarjeta__texto): dos columnas iguales con 19 px de separación; cada tarjeta con borde de 1 px --borde-tabla, esquinas redondeadas de 8 px y relleno de 24 px; el título de 20 px y peso 600; la cifra de 48 px, peso 700 y color --azul-marca; el texto de 14 px en --texto-secundario; los enlaces en --azul-marca, subrayados, con el anillo de foco existente. En pantallas de hasta 700 px, las tarjetas pasan a una sola columna.
+5. css/styles.css: agrega al final solo las reglas nuevas, con un comentario "Tarjetas del dashboard (P9)", con estos valores medidos en MK_04:
+- .panel-tarjetas: display grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap de 24 px.
+- .tarjeta: borde de 1 px sólido #E5EBF3 (azul de marca al 10 %; es el único color nuevo permitido, escríbelo directo con un comentario); border-radius de 8 px; padding de 32 px.
+- .tarjeta h2: margin 0 0 11px; font-size var(--tam-titulo); font-weight 600; line-height 1.
+- .tarjeta__cifra: margin 0 0 8px; font-size 72px; font-weight 700; line-height 1; color var(--azul-marca); overflow-wrap anywhere (para que una cifra muy larga no desborde la tarjeta).
+- .tarjeta__texto: margin 0 0 15px; font-size var(--tam-texto); line-height 20px; color var(--texto-secundario).
+- .tarjeta__enlace: display inline-block; font-size 16px; line-height 20px; color var(--azul-marca); text-decoration underline. No redefinas el anillo de foco: se usa el global a:focus-visible.
+- @media (max-width: 700px): .panel-tarjetas pasa a una sola columna (grid-template-columns: minmax(0, 1fr)).
+Con esto cada tarjeta mide unos 232 px de alto (como MK_04) cuando tiene enlace. No reutilices ni cambies las reglas existentes.
 
-6. Accesibilidad y responsivo: contraste mínimo WCAG AA; cada tarjeta es una región con su título; los enlaces tienen un texto claro. Sin scroll horizontal en anchos de 375 y 320 px.
+6. Accesibilidad y responsivo: contraste mínimo WCAG AA; cada tarjeta es una región con su título (section + aria-labelledby); los enlaces tienen un texto claro y el orden del teclado es "Ver pedidos" y luego "Ver pedido [número]". Las tarjetas ocupan el ancho de .contenido-principal, igual que el encabezado. Sin scroll horizontal en anchos de 375 y 320 px.
 
 7. Verificación (no programes nada nuevo): confirma en la checklist que el encabezado ("Panel de usuario" y el saludo), el modal "Acceso restringido" (que se abre sobre este mismo dashboard), el menú del perfil user y el botón Cerrar sesión siguen funcionando igual.
 
 RAZONAMIENTO PASO A PASO
 Antes de escribir el código, explica brevemente en una lista numerada:
-1. Cómo agregas las tarjetas sin tocar la lógica que ya tiene app.js (encabezado y modal).
+1. Cómo agregas las tarjetas sin tocar la lógica que ya tiene app.js (encabezado y modal) y por qué las insertas justo después de .panel-encabezado y no al final de <main>.
 2. Cómo obtienes la cifra del último pedido y qué muestras cuando no hay pedidos.
 3. Cómo te aseguras de que las tarjetas del admin no se creen.
 Después de esta explicación, entrega el código.
@@ -1689,7 +1696,7 @@ E – ESTRUCTURA (FORMATO DE SALIDA)
 Entrega cada archivo en un bloque de código separado, encabezado por su ruta exacta:
 - js/app.js (completo).
 - css/styles.css (solo las reglas nuevas, indicando que se agregan al final).
-Comentarios claros en español dentro del código. Al final agrega:
+Confirma en una línea que no se modificó ningún otro archivo. Comentarios claros en español dentro del código. Al final agrega:
 (a) Una lista breve de supuestos técnicos.
 (b) Una checklist que verifique una por una las 7 condiciones de la sección C.
 
