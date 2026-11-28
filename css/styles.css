@@ -1458,3 +1458,11 @@ body[data-vista="dashboard"] .contenido-principal {
     font-size: var(--tam-texto);
     line-height: 20px;
 }
+
+.procesamiento__entrada--deshabilitada .form-producto__selector {
+    color: transparent;
+}
+
+.procesamiento__entrada--deshabilitada .form-producto__flecha {
+    visibility: hidden;
+}
