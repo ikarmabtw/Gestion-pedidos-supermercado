@@ -47,8 +47,8 @@ Reglas del equipo:
 | P10 |   4   | 6, 7 | Base de datos del admin: ampliar window.Datos (CRUD de productos, producto en uso y estado de procesamiento del pedido)| Completado | Carlos|
 | P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | Completado | Carlos|
 | P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| Completado |Carlos|
-| P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|Carlos|
-| P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]| [por asignar]|
+| P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| Completado |Carlos|
+| P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]|Carlos|
 
 
 ## P1 - Plantilla base HEAD / BODY / FOOT (RIU 1)
@@ -2527,4 +2527,112 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P13
 | CP23 | Verificación | Positivo | 1, 2 y 10 | Con `admin`: revisar el menú, Cerrar sesión, Productos y el formulario de producto | El menú muestra Home, Productos y Procesamiento de Pedido con la vista actual marcada; Cerrar sesión, Productos y el formulario de producto funcionan igual que antes | El menú mostró Home, Productos y Procesamiento de Pedido con la vista actual marcada; Cerrar sesión llevó a `index.html` y borró la sesión; Productos mostró sus 12 productos y el formulario de producto abrió sin errores. Sin captura | Sí |
 | CP24 | Verificación | Positivo | 7 | `git show --stat` del commit del código de la IA y `git diff --ignore-space-at-eol` de los archivos protegidos, las demás vistas y los demás scripts | Solo cambiaron `views/procesamiento.html`, `js/procesamiento.js` y `css/styles.css` (reglas nuevas al final, con prefijo `.procesamiento`); el resto sin cambios | `git show --stat` mostró solo esos 3 archivos (463 inserciones y 5 eliminaciones) y los archivos protegidos, las demás vistas y los demás scripts quedaron sin cambios. Observación: en `styles.css` además de las reglas nuevas cambiaron 3 líneas previas (`.modal:has(boton)` → `.modal:has(.boton)`), registradas como corrección N° 3. Sin captura | Sí |
 | CP25 | Verificación | Positivo | 7 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos; consola abierta en las 7 páginas y revisión de las claves de almacenamiento | 0 resultados, consola sin errores y sin claves nuevas en `localStorage` ni `sessionStorage` | La búsqueda dio 0 resultados en `procesamiento.html` y `procesamiento.js`; la consola no mostró errores en las 7 páginas (dashboard, productos, producto-form y procesamiento con admin; dashboard, pedidos y pedidos-ingresados con user); las únicas claves fueron `ms_productos`, `ms_pedidos` y `sesion`. Sin captura | Sí |
+---
+
+## P14 - Tarjetas del dashboard del perfil admin (RIU 2)
+
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude + correciones manuales
+- **Ejecutado por:** Carlos
+- **Hito / RIU:** Hito 4 / RIU 2
+- **Origen:** pendiente que dejó el P9 ("las tarjetas del perfil admin quedan para el Hito 4"). Usa los productos y los pedidos por procesar de `js/data.js`. Se alinea con MK_05.
+- **Archivos afectados:** `js/app.js` (se extiende). `css/styles.css` no se modifica salvo que sea imprescindible. No se modifican `views/dashboard.html`, `js/layout.js`, `js/auth.js`, `js/auth-guard.js` ni los módulos del P4.
+
+### Prompt completo
+
+```
+R – ROL
+Actúa como desarrollador frontend senior experto en HTML5 semántico, CSS3 y JavaScript puro (ES6+), especializado en paneles de resumen (dashboards) accesibles y código simple y comentado para estudiantes principiantes.
+
+E – ENFOQUE
+Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 4, perfil admin. Este prompt (P14) programa las dos tarjetas con cifras del dashboard del perfil admin, que el P9 dejó pendientes. Estado actual del proyecto (NO se reescribe):
+- Plantilla base: js/layout.js genera una sola vez el HEAD y el FOOT, arma los menús según el perfil de la sesión y marca la vista actual con aria-current="page". También crea el botón Cerrar sesión (id="btn-logout"). NO se modifica.
+- Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234. NO se modifica.
+- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página hasta confirmar el acceso, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro. NO se modifica.
+- Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> (dashboard, pedidos, pedidos-ingresados, productos, producto-form o procesamiento) y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>.
+- Vistas ya existentes a las que enlazarán las tarjetas: views/productos.html (Productos, P10) y views/procesamiento.html (Procesamiento de Pedido, P13).
+- css/styles.css ya define los tokens y las clases del dashboard: .panel-encabezado, .panel-bienvenida y, desde el P9, .panel-tarjetas (grilla de 2 columnas con gap de 24 px, una columna bajo 700 px), .tarjeta (borde 1 px #E5EBF3, radio 8 px, relleno 32 px), .tarjeta h2, .tarjeta__cifra (72 px, azul de marca), .tarjeta__texto y .tarjeta__enlace (16 px, azul, subrayado). Desde la corrección del P9, el dashboard usa todo el ancho disponible (body[data-vista="dashboard"] .contenido-principal sin ancho máximo), igual que el header. Los enlaces (a) ya tienen el anillo de foco global (a:focus-visible).
+- js/app.js solo actúa en el dashboard (data-vista="dashboard") con sesión válida: cambia el <h1> a "Panel de usuario" o "Panel de administrador", lo agrupa en una fila .panel-encabezado con el saludo "Bienvenido, nombre" (.panel-bienvenida) y la inserta al principio de <main id="contenido">. Tiene la función crearTarjeta(titulo, idTitulo, cifra, texto, textoEnlace), que arma con createElement una <section class="tarjeta" aria-labelledby="..."> con su <h2>, la cifra, el texto y, si se entrega textoEnlace, un enlace <a class="tarjeta__enlace"> cuyo href hoy está fijo en "pedidos-ingresados.html". Para el perfil user, el bloque if (sesion.perfil === "user") crea las dos tarjetas del P9 y las inserta con principal.insertBefore(tarjetas, fila.nextSibling). Para el perfil admin todavía no se crea ninguna tarjeta. views/dashboard.html ya carga data.js antes de app.js y trae, después del <h1>, un <div class="contenedor-vacio"> que NO se modifica ni se elimina.
+
+Módulos compartidos (ya existen; NO se reescriben ni se modifican):
+- js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos"). Se usan solo estas funciones:
+  Datos.listarProductos() devuelve una copia del arreglo de productos {numero, nombre, cantidad, valor, estado}; incluye los productos habilitados y los deshabilitados.
+  Datos.listarPedidosPorProcesar() devuelve una copia de los pedidos que todavía no tienen el campo "procesamiento" (es decir, los que aún no se procesan), ordenados por número ascendente.
+- js/validaciones.js (window.Validaciones) y js/modal.js (window.Modal) existen, pero este prompt no los usa.
+
+Requerimientos que se implementan:
+- RIU 2: una vez logado, se carga una vista tipo dashboard cuyo BODY muestra "Bienvenido USUARIO".
+- Tarjetas informativas del perfil admin con acceso directo a Productos y a Procesamiento de Pedido.
+
+Mockup de referencia:
+- MK_05 (dashboard admin): título "Panel de administrador" a la izquierda y "Bienvenido, Administrador" a la derecha (ya implementados). Debajo, dos tarjetas lado a lado con el mismo estilo de MK_04. Tarjeta 1: título "Productos", cifra grande en azul (12), texto "registrados" y enlace subrayado "Ir a productos". Tarjeta 2: título "Procesamiento de Pedido", cifra grande en azul (5), texto "pedidos por procesar" y enlace subrayado "Ir a procesamiento". Las cifras del mockup corresponden a los datos de prueba (12 productos y 5 pedidos por procesar); en el código deben salir de Datos.
+
+Restricciones técnicas:
+- HTML5, CSS3 y JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server y los archivos comparten objetos globales.
+- Prohibido CSS o JS embebido: nada de <style>, <script> con código dentro del HTML, atributos onclick ni style="". Para cambiar estilos desde JS usa clases CSS.
+- Prohibido usar fetch().
+- Prohibido usar innerHTML: crea los elementos con createElement y textContent.
+- Rutas relativas: las vistas están dentro de views/, por lo que el enlace a otra vista es solo el nombre del archivo (por ejemplo "productos.html").
+- Tokens de diseño existentes; no agregues colores nuevos.
+- Comentarios en español y código simple, con funciones pequeñas y nombres claros.
+
+C – CLARIDAD EN LA TAREA
+Programa las tarjetas del dashboard del perfil admin. El único archivo que se modifica es js/app.js (se extiende). No modifiques views/dashboard.html, css/styles.css, js/layout.js, js/auth.js, js/auth-guard.js ni los módulos compartidos del P4. No cambies el encabezado del dashboard, las tarjetas del perfil user (salvo lo que indica la condición 1) ni el modal de acceso restringido. Cumple estas condiciones verificables:
+
+1. Cambio mínimo en crearTarjeta: agrega un sexto parámetro rutaEnlace (texto con el archivo de destino, por ejemplo "productos.html") y úsalo como href del enlace: crearTarjeta(titulo, idTitulo, cifra, texto, textoEnlace, rutaEnlace). Actualiza las dos llamadas del perfil user para que pasen "pedidos-ingresados.html" como sexto argumento, de modo que el resultado del perfil user sea idéntico al actual (mismos textos, ids, clases, enlaces y orden). Si textoEnlace viene vacío, sigue sin crearse el enlace.
+
+2. En js/app.js: solo cuando data-vista es "dashboard" y el perfil de la sesión es "admin", crea con createElement un contenedor <div class="panel-tarjetas"> con dos tarjetas y colócalo dentro de <main id="contenido"> justo después de la fila .panel-encabezado, es decir, antes del marcador .contenedor-vacio, que se deja donde está (con principal.insertBefore(tarjetas, fila.nextSibling)). Agrégalo como un bloque else if (sesion.perfil === "admin") a continuación del bloque del perfil user, sin duplicar código: usa crearTarjeta para las dos tarjetas. Con el perfil user no se crea ninguna tarjeta del admin, y con el perfil admin no se crea ninguna del user.
+
+3. Tarjeta "Productos" (id del <h2> y de aria-labelledby: "titulo-tarjeta-productos"): <h2> con el título, la cifra Datos.listarProductos().length, el texto "registrados" y un enlace "Ir a productos" con href "productos.html". Cuenta todos los productos, habilitados y deshabilitados (en los datos de prueba son 12).
+
+4. Tarjeta "Procesamiento de Pedido" (id del <h2>: "titulo-tarjeta-procesamiento"): <h2> con el título, la cifra Datos.listarPedidosPorProcesar().length, el texto "pedidos por procesar" y un enlace "Ir a procesamiento" con href "procesamiento.html" (en los datos de prueba son 5).
+
+5. Si una cifra es 0, la tarjeta muestra "0" con su mismo texto y su mismo enlace (ambas vistas permiten entrar aunque no haya datos). No cambies el texto a singular cuando la cifra sea 1: se mantienen los textos del mockup.
+
+6. Datos al día: las cifras se calculan al cargar el dashboard y también cuando la página se restaura con el botón Atrás (el guardia ya recarga la página en ese caso; no repitas ese código). Llama a cada función de Datos una sola vez y no escribas cifras fijas. Si Datos no estuviera disponible o fallara la lectura, el dashboard no debe romperse: el encabezado debe mostrarse igual.
+
+7. Visual y accesibilidad: las tarjetas deben verse como las de MK_05 usando solo las clases existentes (.panel-tarjetas, .tarjeta, .tarjeta__cifra, .tarjeta__texto, .tarjeta__enlace). No agregues CSS. Cada tarjeta es una región (section + aria-labelledby) con su título; el orden del teclado es "Ir a productos" y luego "Ir a procesamiento"; los enlaces se activan con Enter y muestran el anillo de foco global. Sin scroll horizontal en anchos de 375 y 320 px (en esos anchos las tarjetas van en una sola columna por la regla del P9). Contraste mínimo WCAG AA.
+
+8. Verificación (no programes nada nuevo): confirma en la checklist que el encabezado ("Panel de administrador" y el saludo), las tarjetas del perfil user (idénticas a las del P9, con los mismos enlaces), el modal "Acceso restringido" (un user que abre productos o procesamiento), el menú del perfil admin y el botón Cerrar sesión siguen funcionando igual.
+
+RAZONAMIENTO PASO A PASO
+Antes de escribir el código, explica brevemente en una lista numerada:
+1. Cómo reutilizas crearTarjeta con el nuevo parámetro rutaEnlace sin cambiar el resultado de las tarjetas del user.
+2. De dónde sale cada cifra y qué muestras cuando una cifra es 0.
+3. Cómo te aseguras de que cada perfil solo reciba sus propias tarjetas y de que el encabezado no se rompa si algo falla.
+Después de esta explicación, entrega el código.
+
+E – ESTRUCTURA (FORMATO DE SALIDA)
+Entrega un único bloque de código con la ruta exacta js/app.js (archivo completo, con lo que ya tiene más lo nuevo). Confirma en una línea que no se modificó ningún otro archivo. Comentarios claros en español dentro del código. Al final agrega:
+(a) Una lista breve de supuestos técnicos.
+(b) Una checklist que verifique una por una las 8 condiciones de la sección C.
+
+T – TONO
+Profesional, claro y funcional. Explicaciones breves y directas, sin relleno. No agregues elementos, textos ni reglas que no estén justificados por los requerimientos, los mockups o este prompt.
+
+A – AUDIENCIA
+Estudiantes de segundo año de Ingeniería Informática, principiantes en desarrollo web, que van a leer, probar y corregir el código a mano. Por eso: simple y comentado. Los usuarios finales son personal de una cadena de supermercados con distintos niveles de experiencia tecnológica.
+```
+
+### Resultado generado
+
+[Pendiente: se completa después de ejecutar el prompt en Copilot.]
+
+### Problemas detectados al probarlo
+
+[Pendiente: se completa después de probar el código en el navegador.]
+
+### Correcciones manuales
+
+| N° | Problema | Archivo | Corrección | Por qué |
+|----|----------|---------|------------|---------|
+| [Pendiente] | | | | |
+
+### Validación
+
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P14-CPxx-nombre.png`. [Pendiente: indicar cuántas capturas se incluyen.]
+
+| ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
+|----|------|------|-----|--------|--------------------|----------------|----|
+| [Pendiente] | | | | | | | |
 
