@@ -16,6 +16,49 @@
         correo: "correo",
         direccion: "direccion"
     };
+    // La URL identifica la edición sin guardar marcas de estado en el navegador.
+    var pedidoEdicion = obtenerPedidoEnEdicion();
+
+    function obtenerPedidoEnEdicion() {
+        var valor = new URLSearchParams(window.location.search).get("editar");
+        if (valor === null) {
+            return null;
+        }
+
+        if (!/^[1-9]\d*$/.test(valor)) {
+            window.history.replaceState(null, "", window.location.pathname);
+            return null;
+        }
+
+        var pedido = window.Datos.obtenerPedido(Number(valor));
+        if (!pedido) {
+            window.history.replaceState(null, "", window.location.pathname);
+            return null;
+        }
+        return pedido;
+    }
+
+    function inicializarVistaPedido() {
+        if (document.documentElement.hidden) {
+            return;
+        }
+
+        var titulo = document.getElementById("titulo-pedidos");
+        if (pedidoEdicion) {
+            titulo.textContent = "Editar Pedido N° " + pedidoEdicion.numero;
+            window.FormularioPedido.cargar(pedidoEdicion);
+            window.PedidoDetalle.cargar(pedidoEdicion.detalle);
+            titulo.focus();
+            return;
+        }
+
+        titulo.textContent = "Pedidos";
+        idsCampos.forEach(function (id) {
+            document.getElementById(id).value = "";
+            quitarError(id);
+        });
+        window.PedidoDetalle.limpiar();
+    }
 
     function obtenerElementoError(id) {
         return document.getElementById("error-" + id);
@@ -292,7 +335,7 @@
         var datos = leerFormulario();
         var detalle = obtenerDetalle();
         var pedido = {
-            numero: null,
+            numero: pedidoEdicion ? pedidoEdicion.numero : null,
             nombre: datos.nombre,
             run: datos.run,
             telefono: datos.telefono,
@@ -302,6 +345,19 @@
             total: window.Datos.calcularTotal(detalle)
         };
         var pedidoGuardado = window.Datos.guardarPedido(pedido);
+
+        if (pedidoEdicion) {
+            window.Modal.mostrar({
+                tipo: "exito",
+                titulo: "Pedido actualizado",
+                mensaje: "Pedido N° " + pedidoGuardado.numero + " actualizado con éxito.",
+                textoAceptar: "Aceptar",
+                alAceptar: function () {
+                    window.location.replace("pedidos-ingresados.html");
+                }
+            });
+            return;
+        }
 
         window.Modal.mostrar({
             tipo: "exito",
@@ -331,6 +387,15 @@
     window.FormularioPedido = {
         leer: leerFormulario,
         limpiar: limpiarFormulario,
-        validar: validarFormulario
+        validar: validarFormulario,
+        cargar: function (pedido) {
+            idsCampos.forEach(function (id) {
+                document.getElementById(id).value = pedido[id];
+                quitarError(id);
+            });
+        }
     };
+
+    // El guardia registra primero su listener y revela la vista solo con acceso permitido.
+    document.addEventListener("DOMContentLoaded", inicializarVistaPedido);
 }());
