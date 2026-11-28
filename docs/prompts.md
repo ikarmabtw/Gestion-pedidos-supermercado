@@ -1909,3 +1909,152 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P10
 | CP23 | Validación | Negativo | 2 y 10 | Login con clave incorrecta, login como `admin`, abrir `views/pedidos.html` como admin y abrir Productos, Formulario de producto y Procesamiento como admin | El login y "Acceso restringido" siguen funcionando | La clave incorrecta muestra el modal "Credenciales incorrectas"; `admin` / `admin1234` entra a "Panel de administrador"; al abrir `views/pedidos.html` como admin redirige al dashboard y muestra el modal "Acceso restringido"; las tres vistas del admin cargan sin errores. | Sí |
 | CP24 | Verificación | Positivo | 1, 2 y 10 | `git show --stat` del commit `2acc45e` y `git diff --ignore-space-at-eol` de los archivos protegidos, `pedidos.js`, `pedido-detalle.js`, `pedidos-ingresados.js`, `styles.css`, las vistas e `index.html` | Solo cambió `js/data.js`; el resto sin cambios | El commit cambió solo `js/data.js` (112 inserciones, 0 eliminaciones) y la comparación de los demás archivos no muestra cambios. Captura: `P10-CP24-git-alcance.png`. | Sí |
 | CP25 | Verificación | Positivo | 6 y 7 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos; consola abierta en las 7 páginas | 0 resultados y consola sin errores | La búsqueda en `.html`, `.js` y `.css` da 0 resultados y la consola no muestra errores en `index.html` ni en las 6 vistas, con sesión `user`, con sesión `admin` y sin sesión. | Sí |
+
+---
+
+## P11 - Vista Productos: tabla, selección única y botones Ingresar, Editar y Eliminar (RIU 6)
+
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude
+- **Ejecutado por:** Carlos
+- **Hito / RIU:** Hito 4 / RIU 6 y 6.3
+- **Origen:** segundo prompt del Hito 4 (perfil admin). Usa las funciones de productos que dejó el P10 en `js/data.js`. Se alinea con MK_13, MK_13b, MK_13c y MK_16. Los botones Ingresar y Editar solo navegan a `producto-form.html`; el formulario es del P12.
+- **Archivos afectados:** `views/productos.html`, `js/productos.js` (existe vacío; se llena) y `css/styles.css` (solo reglas nuevas). No se modifica `js/data.js`, ni los archivos protegidos, ni los demás módulos.
+- **Decisiones de diseño (fuera del texto de los RIU):** (1) los mockups de Productos repiten el comportamiento de Pedidos Ingresados (RIU 5): casilla con selección única, texto de ayuda y botones Editar y Eliminar deshabilitados hasta seleccionar; (2) el producto Deshabilitado se ve en gris, pero su casilla se puede marcar, porque si no no habría forma de editarlo para volver a habilitarlo; (3) Ingresar siempre está habilitado y navega sin parámetros; Editar navega a `producto-form.html?editar=[número]`; (4) Eliminar no bloquea un producto en uso (decisión del P10: los pedidos guardan nombre y valor en su detalle); (5) el texto de ayuda se oculta con `visibility: hidden` y no con `hidden`, para que los botones no se muevan al seleccionar (MK_13 y MK_13b los muestran en el mismo lugar); (6) se reutilizan las clases `.tabla-pedidos*` del P7 y solo se agrega un modificador `.tabla-productos` para los anchos de columna, el scroll vertical y la fila deshabilitada.
+
+### Prompt completo
+
+```
+R – ROL
+Actúa como desarrollador frontend senior experto en HTML5 semántico, CSS3 y JavaScript puro (ES6+), especializado en tablas de datos con selección, accesibilidad web (WCAG AA) y código simple y comentado para estudiantes principiantes.
+
+E – ENFOQUE
+Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 4, perfil admin. Este prompt (P11) programa la vista Productos: la tabla con los productos, la selección de una sola fila y los botones Ingresar, Editar y Eliminar. Estado actual del proyecto (NO se reescribe):
+- Plantilla base: js/layout.js genera una sola vez el HEAD y el FOOT, arma los menús según el perfil de la sesión y marca la vista actual con aria-current="page". También crea el botón Cerrar sesión (id="btn-logout"). NO se modifica.
+- Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234. NO se modifica.
+- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página hasta confirmar el acceso, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro. Las vistas productos, producto-form y procesamiento son solo del perfil admin. NO se modifica.
+- Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>: primero layout.js y luego auth.js, y después los propios de la vista.
+- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --gris-calculado #E5E5E5, --borde-tabla #D9D9D9, --tam-titulo 20px, --tam-texto 14px, fuente Geist local), los botones .boton con .boton--azul, .boton--rojo y .boton--borde (todos con estado :disabled), el modal (.modal*, con la regla .modal__mensaje { overflow-wrap: anywhere }) y las reglas de las vistas anteriores. De la vista Pedidos Ingresados (P7) se reutilizan, SIN modificarlas ni duplicarlas: .tabla-pedidos-scroll (contenedor con scroll horizontal), .tabla-pedidos (tabla con table-layout fixed y min-width 640 px), .tabla-pedidos__celda-seleccion, .tabla-pedidos__casilla (casilla propia de 20 × 20 px), .tabla-pedidos__fila--seleccionada, .tabla-pedidos__derecha, .tabla-pedidos__sin-pedidos, .ayuda-seleccion, .pedido-acciones (botones alineados a la derecha) y .detalle-solo-lectores (oculta texto solo visualmente).
+- views/productos.html hoy tiene el <h1>Productos</h1>, un <div class="contenedor-vacio"> (un marcador que se elimina) y solo los scripts layout.js y auth.js. js/productos.js existe pero está vacío. views/producto-form.html solo tiene su <h1> (es del P12) y NO se toca.
+- Íconos existentes en assets/img/: alerta.svg, usuario.svg, llave.svg, ojo.svg, ojo-oculto.svg, logo.svg, facebook.svg, instagram.svg, linkedin.svg, exito.svg, tarjeta-id.svg, telefono.svg, correo.svg, ubicacion.svg, ayuda.svg, flecha-abajo.svg y flecha-arriba.svg.
+
+Módulos compartidos (ya existen; NO se reescriben ni se modifican):
+- js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos"). Para esta vista se usan:
+  Datos.listarProductos() devuelve una copia del arreglo de productos {numero, nombre, cantidad, valor, estado} (estado: "Habilitado" o "Deshabilitado").
+  Datos.obtenerProducto(numero) devuelve una copia del producto o null.
+  Datos.eliminarProducto(numero) elimina el producto y devuelve true; si no existe devuelve false. No bloquea los productos en uso.
+  Datos.restablecer() vuelve a cargar los datos de prueba.
+- js/validaciones.js expone window.Validaciones. Para esta vista se usa formatearCLP(n), que devuelve texto como "$1.200".
+- js/modal.js expone window.Modal.mostrar({tipo, titulo, mensaje, textoAceptar, textoCancelar, alAceptar, alCancelar, alCerrar}). tipo es "error", "exito", "aviso" o "confirmar". Solo hay un modal abierto a la vez. Escape equivale a Aceptar en los modales de un botón y a Cancelar en "confirmar". Al cerrar devuelve el foco al elemento previo salvo que un callback lo mueva.
+
+Datos de prueba (NO se cambian): 12 productos con los números 3001 a 3013 (falta el 3006). El 3004 Aceite Vegetal 900ml está "Deshabilitado" con cantidad 0 y es el único deshabilitado. Los productos son: 3001 Leche Entera 1L (120, $1.190), 3002 Tallarines 400g (85, $1.200), 3003 Arroz Grado 1 1kg (60, $1.500), 3004 Aceite Vegetal 900ml (0, $2.790), 3005 Coca-Cola 1.5L (45, $2.190), 3007 Pan de Molde 500g (70, $1.790), 3008 Azúcar 1kg (90, $1.390), 3009 Agua Cristal 2L (90, $1.050), 3010 Tallo de Apio (40, $890), 3011 Huevos Blancos x12 (35, $3.290), 3012 Yogurt Natural 1L (25, $1.690) y 3013 Detergente Líquido 3L (18, $6.990).
+
+Requerimientos que se implementan (texto del documento de requerimientos):
+- RIU 6, Vista Productos: visualizar los datos en formato tipo tabla con los campos PRODUCTO_NUMERO, NOMBRE, CANTIDAD, VALOR y ESTADO. Agregar al final de la Vista Productos tres botones: Ingresar, Editar y Eliminar. Agregar columna de checkbox a la izquierda de la tabla (selección de un solo producto).
+- RIU 6.3, Eliminar: modal de confirmación de eliminación.
+- Acciones del RIU 6 que aplican a esta vista: el usuario podrá editar o eliminar un registro de la tabla solo al hacer clic en el checkbox de una fila; el sistema prohibirá seleccionar dos filas o más de la tabla simultáneamente; el sistema debe exigir al usuario que escoja o seleccione una fila de la tabla antes de editar o eliminar; si un producto llega a tener cantidad cero, queda deshabilitado automáticamente (eso ya lo hace Datos.guardarProducto; esta vista solo lo muestra).
+- RIU 6.1 y 6.2 (formulario de Ingresar y Editar, y las reglas de estado y valor) son del P12; en este prompt solo se navega al formulario.
+- RIU 8 y 10: la vista Productos es solo del perfil admin; el perfil user no puede acceder a ella.
+
+Mockups de referencia:
+- MK_13 (sin selección): título "Productos"; tabla con encabezado azul y columnas [casilla] · "Producto Número" · "Nombre" · "Cantidad" (alineada a la derecha) · "Valor" (alineada a la derecha, formato CLP) · "Estado". La tabla tiene un alto máximo con scroll vertical propio (se ven unas 7 filas y una barra de desplazamiento) y el encabezado queda fijo. La fila del 3004 se ve con fondo gris #E5E5E5 y texto gris #9E9E9E. Debajo de la tabla el texto de ayuda gris "Seleccione un producto para editar o eliminar". A la derecha, tres botones: Ingresar (azul, habilitado) y Editar y Eliminar DESHABILITADOS (grises).
+- MK_13b y MK_13c (con una fila seleccionada, 3001 y 3002): casilla marcada (relleno azul con una marca blanca), fila resaltada en celeste (#CCD8E8), texto de ayuda oculto y los botones Ingresar (azul), Editar (azul) y Eliminar (rojo) habilitados. Los botones quedan exactamente en el mismo lugar que en MK_13.
+- MK_16 (modal de eliminación): ícono de alerta, título "Eliminar producto", mensaje "¿Está seguro de que desea eliminar el Producto 3001 – Leche Entera 1L?" y botones Cancelar y Confirmar.
+
+Restricciones técnicas:
+- HTML5, CSS3 y JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server y los archivos comparten objetos globales (window.Datos, window.Validaciones, window.Modal).
+- Prohibido CSS o JS embebido: nada de <style>, <script> con código dentro del HTML, atributos onclick ni style="". Para cambiar estilos desde JS usa clases CSS.
+- Prohibido usar fetch(). Prohibido usar innerHTML: crea los elementos con createElement y textContent.
+- Rutas relativas: en views/ llevan ../ y se leen de data-raiz.
+- Tokens de diseño existentes; no agregues colores fuera de los tokens.
+- Comentarios en español y código simple, con funciones pequeñas y nombres claros.
+
+C – CLARIDAD EN LA TAREA
+Programa la vista Productos. No modifiques js/layout.js, js/auth.js, js/auth-guard.js, js/app.js, js/data.js, js/validaciones.js ni js/modal.js. No modifiques js/pedidos.js, js/pedido-detalle.js ni js/pedidos-ingresados.js. No programes el formulario de producto (P12). Usa window.Datos, window.Validaciones y window.Modal. Cumple estas condiciones verificables:
+
+1. views/productos.html (completo): se mantienen <body data-raiz="../" data-vista="productos">, el header, el footer y auth-guard.js en el <head>; después de layout.js y auth.js se agregan data.js, validaciones.js, modal.js y productos.js (en ese orden). Dentro de <main id="contenido" class="contenido-principal">: <h1 id="titulo-productos" tabindex="-1">Productos</h1>, <div id="tabla-productos-contenedor" class="tabla-pedidos-scroll tabla-productos-scroll"></div>, <p id="ayuda-seleccion" class="ayuda-seleccion">Seleccione un producto para editar o eliminar</p> y <div class="pedido-acciones"> con <button type="button" id="btn-ingresar" class="boton boton--azul">Ingresar</button>, <button type="button" id="btn-editar" class="boton boton--azul" disabled>Editar</button> y <button type="button" id="btn-eliminar" class="boton boton--rojo" disabled>Eliminar</button>, en ese orden, alineados a la derecha. Elimina el <div class="contenedor-vacio"> (era solo un marcador).
+
+2. Tabla (se arma con createElement en js/productos.js, con <caption> oculto visualmente "Lista de productos", <thead> y <tbody>). Para ocultar texto solo visualmente reutiliza .detalle-solo-lectores; no crees otra clase. La <table> usa las clases "tabla-pedidos tabla-productos":
+- Encabezado azul #0057B8 con texto blanco: una primera columna vacía para las casillas (con <th scope="col"> y el texto "Seleccionar" oculto con .detalle-solo-lectores) y "Producto Número", "Nombre", "Cantidad" (derecha), "Valor" (derecha) y "Estado".
+- Una fila por cada producto de Datos.listarProductos(), en orden ascendente por número (ordena la copia en la vista por si acaso). Cada fila tiene un <input type="checkbox"> con aria-label "Seleccionar producto [número]" y las celdas con número, nombre, cantidad (el número tal cual, sin separador de miles), valor con Validaciones.formatearCLP y estado.
+- Los productos con estado "Deshabilitado" llevan la clase .tabla-productos__fila--deshabilitada: fondo --gris-calculado y texto --gris-deshabilitado, como el 3004 de MK_13. Su casilla se puede marcar igual que las demás (decisión de diseño: se necesita para editar el producto y volver a habilitarlo). Cuando una fila deshabilitada está seleccionada, se ve con el fondo --campo de la fila seleccionada.
+- Si no hay productos, la tabla muestra una sola fila con el texto "No hay productos registrados." ocupando todas las columnas, el texto de ayuda se oculta, Editar y Eliminar quedan deshabilitados e Ingresar sigue habilitado.
+- Líneas de la tabla con --borde-tabla. El contenedor tiene un alto máximo de 360 px con scroll vertical propio y el encabezado queda fijo (position: sticky; top: 0) mientras se desplaza el cuerpo, como en MK_13. La tabla tiene un min-width de 720 px (en pantallas angostas se desplaza horizontalmente dentro de su contenedor) y sus celdas parten los textos largos (overflow-wrap: anywhere, ya definido en .tabla-pedidos) para que un nombre de 255 caracteres sin espacios no ensanche la tabla.
+
+3. Selección de una sola fila (mismo comportamiento que Pedidos Ingresados):
+- La selección se hace solo con las casillas (no con un clic en la fila). Al marcar una casilla, cualquier otra que estuviera marcada se desmarca, de modo que nunca haya dos filas seleccionadas. Al desmarcar la casilla seleccionada, no queda ninguna fila seleccionada.
+- La fila seleccionada se resalta con la clase existente .tabla-pedidos__fila--seleccionada (fondo --campo, MK_13b). El estado marcado es el nativo de la casilla (checked); no agregues aria-checked a un <input type="checkbox"> nativo.
+
+4. Botones y texto de ayuda:
+- Editar y Eliminar están deshabilitados (disabled) hasta que haya una fila seleccionada y se vuelven a deshabilitar si se quita la selección. Ingresar está siempre habilitado.
+- El texto de ayuda se ve solo cuando hay productos y ninguno está seleccionado. Se oculta con una clase nueva .tabla-productos__ayuda-oculta (visibility: hidden) y NO con el atributo hidden ni con display: none, para que al mostrarse u ocultarse el texto los botones NO cambien de posición (MK_13 y MK_13b los muestran en el mismo lugar). Un cambio de posición haría que se pierda un clic.
+
+5. Botones Ingresar y Editar (solo la parte de esta vista; el formulario es del P12):
+- Ingresar: location.href = "producto-form.html" (sin parámetros).
+- Editar: con un producto seleccionado, location.href = "producto-form.html?editar=" + número. No guardes nada en sessionStorage ni en localStorage para esto.
+
+6. Botón Eliminar:
+- Abre Modal.mostrar({tipo: "confirmar", titulo: "Eliminar producto", mensaje: "¿Está seguro de que desea eliminar el Producto [número] – [nombre]?"}) con los datos del producto seleccionado (sin "N°" y con el guion " – " con espacios, como MK_16).
+- Con Cancelar o Escape no pasa nada y la selección se mantiene. Con Confirmar se llama a Datos.eliminarProducto(número) y se vuelve a dibujar la tabla (sin selección y con Editar y Eliminar deshabilitados) aunque la función devuelva false (por ejemplo, si el producto ya no existe); el foco pasa al título "Productos".
+- No se bloquea la eliminación de un producto en uso (decisión del P10) y no se agregan modales ni mensajes que no estén en este prompt.
+
+7. js/productos.js (completo): función autoejecutable con "use strict" que solo actúa si data-vista es "productos". Funciones pequeñas con nombres claros (por ejemplo dibujarTabla, seleccionarFila, actualizarBotones). Los datos se leen de Datos al cargar la vista y después de cada eliminación.
+
+8. css/styles.css: agrega solo las reglas nuevas necesarias al final del archivo, con clases que empiecen con .tabla-productos, sin cambiar ninguna regla existente. Reutiliza .tabla-pedidos*, .ayuda-seleccion, .pedido-acciones, .boton*, .detalle-solo-lectores, los tokens y el anillo de foco existente. Lo nuevo es: (a) .tabla-productos-scroll con el alto máximo y el scroll vertical; (b) el encabezado fijo (th con position: sticky; top: 0 y un z-index que lo deje sobre las filas); (c) los anchos de columna de .tabla-productos, escritos con el selector .tabla-pedidos.tabla-productos para ganarle a los anchos por columna del P7: casilla 56 px, Producto Número 16%, Nombre 30%, Cantidad 14%, Valor 16% y Estado 18% (en esta tabla la columna 6 es "Estado", alineada a la izquierda y no a la derecha); (d) .tabla-productos__fila--deshabilitada; (e) .tabla-productos__ayuda-oculta. Ningún texto de los 12 productos de prueba (incluido "Deshabilitado") debe partirse a 1440 px.
+
+9. Accesibilidad y responsivo:
+- Contraste mínimo WCAG AA en los textos activos (el texto gris de la fila deshabilitada sigue el mockup y el estado también se indica con el texto "Deshabilitado"). Los botones deshabilitados usan el atributo disabled (no solo el color). Cada casilla tiene un nombre accesible.
+- En anchos de 375 y 320 px la tabla se desplaza solo dentro de su contenedor; la página no tiene scroll horizontal. Un nombre de producto de 255 caracteres sin espacios no rompe la tabla ni el modal de eliminación.
+
+10. Acceso (RIU 8 y 10): la vista ya está protegida por js/auth-guard.js (sin sesión no se muestra; el perfil user ve "Acceso restringido"). No lo reprogrames; solo verifícalo en la checklist.
+
+11. Verificación (no programes nada nuevo): confirma en la checklist que el menú del perfil admin, el botón Cerrar sesión y el bloqueo del perfil user siguen funcionando sin cambios, que producto-form.html y procesamiento.html siguen igual y que los productos de Datos aparecen en la tabla.
+
+12. Fuera de alcance (no lo programes): el formulario de producto y sus validaciones (P12), la vista Procesamiento de Pedido (P13), las tarjetas del dashboard del admin (P14), cualquier cambio en js/data.js y cualquier cambio en las vistas del perfil user.
+
+RAZONAMIENTO PASO A PASO
+Antes de escribir el código, explica brevemente en una lista numerada:
+1. Cómo dibujas la tabla con createElement, cómo reutilizas las clases del P7 y cómo la vuelves a dibujar después de eliminar.
+2. Cómo garantizas que nunca haya más de una fila seleccionada y cómo actualizas los botones y el texto de ayuda sin mover los botones (incluido el caso de tabla vacía).
+3. Cómo armas el mensaje del modal de eliminación con el número y el nombre.
+4. Cómo pasas el número del producto al formulario sin usar almacenamiento y por qué Ingresar no lleva parámetros.
+5. Cómo logras el encabezado fijo con scroll vertical sin romper el scroll horizontal en pantallas angostas.
+Después de esta explicación, entrega el código.
+
+E – ESTRUCTURA (FORMATO DE SALIDA)
+Entrega cada archivo en un bloque de código separado, encabezado por su ruta exacta:
+- views/productos.html (completo).
+- js/productos.js (completo).
+- css/styles.css (solo las reglas nuevas, indicando que se agregan al final).
+Comentarios claros en español dentro del código. Confirma en una línea que no se modificó ningún otro archivo. Al final agrega:
+(a) Una lista breve de supuestos técnicos.
+(b) Una checklist que verifique una por una las 12 condiciones de la sección C.
+
+T – TONO
+Profesional, claro y funcional. Explicaciones breves y directas, sin relleno. No agregues elementos, textos ni reglas que no estén justificados por los requerimientos, los mockups o este prompt.
+
+A – AUDIENCIA
+Estudiantes de segundo año de Ingeniería Informática, principiantes en desarrollo web, que van a leer, probar y corregir el código a mano. Por eso: simple y comentado. Los usuarios finales son personal de una cadena de supermercados con distintos niveles de experiencia tecnológica.
+```
+
+### Resultado generado
+
+[pendiente]
+
+### Problemas detectados al probarlo
+
+[pendiente]
+
+### Correcciones manuales
+
+| N° | Problema | Archivo | Corrección | Por qué |
+|----|----------|---------|------------|---------|
+| 1 | | | | |
+
+### Validación
+
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P11-CPxx-nombre.png`.
+
+| ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
+|----|------|------|-----|--------|--------------------|----------------|----|
+| CP01 | | | | | | | |
