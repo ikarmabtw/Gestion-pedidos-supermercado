@@ -1449,12 +1449,12 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P7-
 
 ## P8 - Editar pedido desde Pedidos Ingresados (RIU 4 y 5)
 
-- **Fecha:** [pendiente]
-- **Herramienta:** [pendiente]
-- **Ejecutado por:** [por asignar]
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude + correciones manuales
+- **Ejecutado por:** Carlos
 - **Hito / RIU:** Hito 3 / RIU 4 y RIU 5
 - **Origen:** prompt nuevo. Une P5, P6 y P7: el botón Editar de Pedidos Ingresados abre `pedidos.html?editar=[número]` y esta entrada carga el pedido y lo actualiza al enviar. Se alinea con MK_27 y MK_29. Se usa el parámetro de la URL en vez de una marca guardada en el navegador para que no queden estados viejos.
-- **Archivos afectados:** `js/pedidos.js` (se extiende) y, solo si hace falta un ajuste mínimo, `js/pedido-detalle.js`. No se modifican `js/layout.js`, `js/auth.js`, `js/auth-guard.js`, los módulos del P4 ni `js/pedidos-ingresados.js`.
+- **Archivos afectados:** `js/pedidos.js` (se extiende). No se modifican `js/layout.js`, `js/auth.js`, `js/auth-guard.js`, `js/app.js`, los módulos del P4, `js/pedido-detalle.js`, `js/pedidos-ingresados.js`, `views/pedidos.html` ni `css/styles.css`.
 
 ### Prompt completo
 
@@ -1466,27 +1466,26 @@ E – ENFOQUE
 Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 3, perfil user. Este prompt (P8) completa el flujo Editar: cuando la vista Pedidos se abre desde el botón Editar de Pedidos Ingresados, carga el pedido en el formulario y en la tabla Detalle Pedido, y al enviar lo actualiza (sin crear uno nuevo). Estado actual del proyecto (NO se reescribe):
 - Plantilla base: js/layout.js genera una sola vez el HEAD y el FOOT, arma los menús según el perfil de la sesión y marca la vista actual con aria-current="page". También crea el botón Cerrar sesión (id="btn-logout"). NO se modifica.
 - Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234 (el user se llama "User Mercado Sur"). NO se modifica.
-- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página hasta confirmar el acceso, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro (el perfil user solo puede usar dashboard, pedidos y pedidos-ingresados). NO se modifica.
+- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) pone document.documentElement.hidden = true al cargar y solo lo quita dentro de su propio listener de DOMContentLoaded, después de confirmar el acceso; redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro (el perfil user solo puede usar dashboard, pedidos y pedidos-ingresados). Mientras la página está oculta, un focus() no funciona. NO se modifica.
 - Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> (dashboard, pedidos, pedidos-ingresados, productos, producto-form o procesamiento) y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>: primero layout.js y luego auth.js, y después los propios de la vista.
-- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --tam-titulo 20px, --tam-texto 14px, fuente Geist local) y estas clases: .contenido-principal, .login__campo (etiqueta + campo), .login__entrada (campo con ícono a la izquierda y borde azul al enfocar), .login__error, .login__nota ("* Campos obligatorios"), .modal-capa, .modal, .modal__icono, .modal__titulo, .modal__mensaje, .modal__acciones, .panel-encabezado y .panel-bienvenida.
-- Íconos existentes en assets/img/: alerta.svg, usuario.svg, llave.svg, ojo.svg, ojo-oculto.svg, logo.svg, facebook.svg, instagram.svg y linkedin.svg.
-- Vista Pedidos (P5 y P6): views/pedidos.html con <h1 id="titulo-pedidos" tabindex="-1">Pedidos</h1>, <form id="form-pedido">, js/pedidos.js (valida, guarda con Datos.guardarPedido y expone window.FormularioPedido = {leer, limpiar, validar}) y js/pedido-detalle.js (expone window.PedidoDetalle con obtener, validar, limpiar, cargar y total).
-- Vista Pedidos Ingresados (P7): el botón Editar navega a pedidos.html?editar=[número del pedido seleccionado].
+- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --tam-titulo 20px, --tam-texto 14px, fuente Geist local) y las clases de las vistas anteriores (.contenido-principal, .login__*, .modal*, .boton*, .form-pedido*, .tabla-detalle*, .detalle-*, .selector-producto*, .pedido-acciones, .tabla-pedidos* y .ayuda-seleccion). NO se modifica: este prompt no necesita CSS nuevo.
+- Íconos existentes en assets/img/: alerta.svg, exito.svg, usuario.svg, tarjeta-id.svg, telefono.svg, correo.svg, ubicacion.svg, ayuda.svg, llave.svg, ojo.svg, ojo-oculto.svg, flecha-abajo.svg, flecha-arriba.svg, logo.svg, facebook.svg, instagram.svg y linkedin.svg.
+- Vista Pedidos (P5 y P6): views/pedidos.html con <h1 id="titulo-pedidos" tabindex="-1">Pedidos</h1>, <form id="form-pedido">, js/pedidos.js (valida, guarda con Datos.guardarPedido y expone window.FormularioPedido = {leer, limpiar, validar}) y js/pedido-detalle.js (expone window.PedidoDetalle = {obtener, validar, limpiar, cargar, total, enfocarError}). En modo normal, Enviar crea el pedido con numero null y muestra el modal "Pedido enviado" (mensaje "Pedido N° [número] enviado con éxito."); Borrar abre el modal confirmar "Vaciar formulario". PedidoDetalle.cargar(detalle) ya existe: reemplaza las filas por las líneas guardadas con sus valores guardados (sin recalcular con los precios actuales), agrega filas en blanco hasta tener 5 y al menos 1 en blanco, y actualiza el Total. Si el usuario cambia la cantidad o el producto de una fila cargada, esa fila se recalcula.
+- Vista Pedidos Ingresados (P7, ya terminada): el botón Editar navega a pedidos.html?editar=[número del pedido seleccionado]. NO se modifica.
 
 Módulos compartidos que entregó el P4 (ya existen; NO se reescriben ni se modifican):
 - js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos", en JSON):
   Datos.listarProductos() devuelve una copia del arreglo de productos {numero, nombre, cantidad, valor, estado} (estado: "Habilitado" o "Deshabilitado").
   Datos.listarProductosPedibles() devuelve solo los productos con estado "Habilitado" y cantidad mayor que 0.
   Datos.listarPedidos() devuelve una copia del arreglo de pedidos, ordenado por numero ascendente.
-  Datos.obtenerPedido(numero) devuelve el pedido o null.
-  Datos.guardarPedido(pedido) si pedido.numero es null crea el pedido con el siguiente número (mínimo 1001); si el número ya existe, lo actualiza; devuelve el pedido guardado.
+  Datos.obtenerPedido(numero) devuelve el pedido o null (compara con Number(), por eso el parámetro de la URL se valida antes con una expresión regular).
+  Datos.guardarPedido(pedido) si pedido.numero es null crea el pedido con el siguiente número (mínimo 1001); si el número ya existe, lo actualiza; si se entrega un número que no existe, crea el pedido con ese mismo número; devuelve el pedido guardado.
   Datos.eliminarPedido(numero) devuelve true o false.
   Datos.calcularTotal(detalle) devuelve la suma de valorVenta.
   Datos.restablecer() vuelve a cargar los datos de prueba.
   Un pedido es {numero, nombre, run, telefono, correo, direccion, detalle: [{cantidad, productoNumero, producto, valorUnitario, valorVenta}], total}.
 - js/validaciones.js expone window.Validaciones. nombre(t), run(t), telefono(t), correo(t), direccion(t) y cantidad(v) devuelven {valido: boolean, mensaje: string} (mensaje vacío si es válido). formatearCLP(n) devuelve texto como "$1.200". normalizar(t) devuelve el texto en minúsculas y sin tildes. contiene(textoCompleto, busqueda) devuelve true si el texto contiene la búsqueda de forma consecutiva, sin distinguir mayúsculas ni tildes.
-- js/modal.js expone window.Modal.mostrar({tipo, titulo, mensaje, textoAceptar, textoCancelar, alAceptar, alCancelar, alCerrar}). tipo es "error", "exito", "aviso" o "confirmar". Solo hay un modal abierto a la vez. Escape equivale a Aceptar en los modales de un botón y a Cancelar en "confirmar". Modal.estaAbierto() devuelve true o false.
-- css/styles.css: tokens --gris-calculado (#E5E5E5) y --borde-tabla (#D9D9D9); botones .boton con las variantes .boton--azul, .boton--rojo y .boton--borde (todos con estado :disabled); y los modificadores .modal--exito y .modal--aviso.
+- js/modal.js expone window.Modal.mostrar({tipo, titulo, mensaje, textoAceptar, textoCancelar, alAceptar, alCancelar, alCerrar}). tipo es "error", "exito", "aviso" o "confirmar". Solo hay un modal abierto a la vez. Aceptar y Escape (en los modales de un botón) llaman a alAceptar; Cancelar y Escape (en "confirmar") llaman a alCancelar; alCerrar se ejecuta siempre al cerrar. Al cerrar, el foco vuelve al elemento previo salvo que un callback lo mueva. Modal.estaAbierto() devuelve true o false.
 
 Requerimientos que se implementan (texto del documento de requerimientos):
 - RIU 5: el botón Editar carga los datos del pedido seleccionado en la vista Pedido para modificación.
@@ -1502,51 +1501,48 @@ Restricciones técnicas:
 - Prohibido usar fetch().
 - Prohibido usar innerHTML: crea los elementos con createElement y textContent.
 - Rutas relativas: en views/ llevan ../ y se leen de data-raiz.
-- Tokens de diseño existentes; no agregues colores fuera de los tokens (salvo los que el prompt indique expresamente).
 - Comentarios en español y código simple, con funciones pequeñas y nombres claros.
 
 C – CLARIDAD EN LA TAREA
-Programa el modo edición de la vista Pedidos. No modifiques js/layout.js, js/auth.js, js/auth-guard.js ni los módulos compartidos del P4. No cambies las reglas de validación, los textos de los modales de P5 y P6 ni la tabla de Pedidos Ingresados; solo extiende js/pedidos.js (y, si hace falta, un ajuste mínimo en js/pedido-detalle.js que indicarás aparte). Cumple estas condiciones verificables:
+Programa el modo edición de la vista Pedidos. El ÚNICO archivo que se modifica es js/pedidos.js (se extiende). NO modifiques js/layout.js, js/auth.js, js/auth-guard.js, js/app.js, los módulos del P4 (js/data.js, js/validaciones.js, js/modal.js), js/pedido-detalle.js, js/pedidos-ingresados.js, views/pedidos.html, views/pedidos-ingresados.html ni css/styles.css. No cambies las reglas de validación, los textos de los modales de P5 y P6 ni la tabla de Pedidos Ingresados. Dentro de js/pedidos.js solo se permite cambiar lo necesario en enviarFormulario (número y mensaje) y agregar funciones nuevas; el resto de las funciones existentes queda igual. Usa window.Datos, window.Validaciones, window.Modal, window.PedidoDetalle y window.FormularioPedido. Cumple estas condiciones verificables:
 
 1. Entrada al modo edición (en js/pedidos.js, al cargar la vista Pedidos):
-- Lee el parámetro "editar" de la URL con URLSearchParams(window.location.search). Es válido solo si es un número entero positivo y Datos.obtenerPedido(número) devuelve un pedido. En ese caso la vista entra en modo edición con ese pedido.
-- Si el parámetro no existe, no es un número o el pedido no existe (por ejemplo, ya fue eliminado), la vista queda en modo normal (formulario vacío, título "Pedidos") sin mostrar errores, y si había un parámetro inválido se limpia de la URL con history.replaceState.
-- La dirección pedidos.html?editar=1001 debe seguir funcionando al recargar la página (F5): sigue en modo edición con los datos que están guardados. Abrir Pedidos desde el menú siempre entra en modo normal.
+- Lee el parámetro "editar" de la URL con new URLSearchParams(window.location.search).get("editar"). Es válido solo si cumple la expresión regular /^[1-9]\d*$/ (entero positivo sin signo, sin decimales, sin ceros a la izquierda, sin exponente) y Datos.obtenerPedido(Number(valor)) devuelve un pedido. En ese caso la vista entra en modo edición con ese pedido.
+- Si el parámetro no existe, está vacío, no cumple la expresión, o el pedido no existe (por ejemplo, ya fue eliminado), la vista queda en modo normal (formulario vacío, título "Pedidos") sin mostrar errores. Si había un parámetro "editar" inválido o de un pedido inexistente, se limpia la URL con history.replaceState(null, "", window.location.pathname).
+- La dirección pedidos.html?editar=1001 debe seguir funcionando al recargar la página (F5): sigue en modo edición con los datos que están guardados (los valores se asignan siempre desde Datos, sin depender de lo que el navegador restaure en los campos). Abrir Pedidos desde el menú (sin parámetro) siempre entra en modo normal.
 
 2. Carga de datos en modo edición:
-- El título pasa a "Editar Pedido N° [número]" (con un espacio normal entre "N°" y el número) y el foco queda en ese <h1>.
-- Los 5 campos se llenan con los datos del pedido (sin errores de validación en ese momento) y la tabla se llena con PedidoDetalle.cargar(pedido.detalle) (las líneas con los valores que tenían guardados, más filas en blanco hasta 5 y al menos 1 en blanco). El Total mostrado es el del detalle.
-- Agrega window.FormularioPedido.cargar(pedido) a la API que dejó el P5 para llenar los campos.
+- El título cambia con textContent a "Editar Pedido N° [número]" (con un espacio normal entre "N°" y el número). El foco se pasa a ese <h1> dentro de un document.addEventListener("DOMContentLoaded", ...) registrado desde js/pedidos.js: se ejecuta después del listener de auth-guard.js, cuando la página ya está visible; un focus() directo durante la ejecución del script no funcionaría porque la página sigue oculta.
+- Los 5 campos se llenan con los datos del pedido (sin errores de validación en ese momento) y la tabla se llena con PedidoDetalle.cargar(pedido.detalle). El Total mostrado es el del detalle. No recalcules los valores con los precios actuales del catálogo ni modifiques js/pedido-detalle.js: cargar() ya conserva los valores guardados.
+- Agrega window.FormularioPedido.cargar(pedido) a la API que dejó el P5 para llenar los campos, y úsala para la carga inicial.
 
 3. Botón Enviar en modo edición:
 - Hace las mismas validaciones que en modo normal (campos vacíos → modal "Campos obligatorios"; errores de formato en línea; detalle con al menos un producto y sin filas incompletas).
-- Si todo es válido, guarda con Datos.guardarPedido usando el MISMO número del pedido (numero: [número], no null), con los datos nuevos y el detalle actual, de modo que se actualiza el pedido y no se crea uno nuevo. Luego muestra Modal.mostrar({tipo: "exito", titulo: "Pedido actualizado", mensaje: "Pedido N° [número] actualizado con éxito."}).
-- Al pulsar Aceptar (o Escape) se navega a pedidos-ingresados.html con location.replace, para que el usuario vea el pedido actualizado en la tabla.
+- Si todo es válido, guarda con Datos.guardarPedido usando el MISMO número del pedido (numero: [número], no null), con los datos nuevos y el detalle actual, de modo que se actualiza el pedido y no se crea uno nuevo. Luego muestra Modal.mostrar({tipo: "exito", titulo: "Pedido actualizado", mensaje: "Pedido N° [número] actualizado con éxito.", textoAceptar: "Aceptar", alAceptar: ...}).
+- La navegación se hace en alAceptar (que cubre el botón Aceptar y la tecla Escape; no uses alCerrar): window.location.replace("pedidos-ingresados.html"), para que el usuario vea el pedido actualizado en la tabla y el botón Atrás no vuelva a la edición.
+- Si otra pestaña eliminó el pedido mientras se editaba, Datos.guardarPedido lo vuelve a crear con el mismo número. No agregues avisos ni textos nuevos para este caso; indícalo como supuesto.
 
 4. Botón Borrar en modo edición: funciona igual que en modo normal (modal "Vaciar formulario"; Confirmar vacía los campos y la tabla). El título sigue siendo "Editar Pedido N° [número]" y un Enviar posterior actualiza ese mismo pedido (con la validación normal, es decir, no se puede enviar vacío).
 
-5. No se pierden datos si el usuario sale sin guardar: nada se guarda hasta pulsar Enviar. Si el usuario abre Pedidos desde el menú después de haber estado editando, ve el formulario vacío en modo normal.
+5. No se pierden datos si el usuario sale sin guardar: nada se guarda hasta pulsar Enviar. Si el usuario abre Pedidos desde el menú después de haber estado editando, ve el formulario vacío en modo normal. No uses sessionStorage ni localStorage para recordar el modo edición.
 
 6. Regresión del modo normal: en modo normal Enviar sigue creando un pedido nuevo con el número siguiente y mostrando "Pedido enviado" (P5), y el formulario y la tabla se comportan igual que antes.
 
 7. Accesibilidad y responsivo: el título cambia con texto real (no con una imagen); el foco inicial en el título permite a un lector de pantalla anunciar "Editar Pedido N° ...". Sin scroll horizontal de la página en anchos de 375 y 320 px.
 
-8. Verificación (no programes nada nuevo): confirma en la checklist que el bloqueo del perfil admin (que ve "Acceso restringido" al abrir pedidos.html?editar=1001), el menú del perfil user y el botón Cerrar sesión siguen funcionando sin cambios.
+8. Verificación (no programes nada nuevo): confirma en la checklist que el bloqueo del perfil admin (que ve "Acceso restringido" en el dashboard al abrir pedidos.html?editar=1001), el menú del perfil user y el botón Cerrar sesión siguen funcionando sin cambios.
 
 RAZONAMIENTO PASO A PASO
 Antes de escribir el código, explica brevemente en una lista numerada:
-1. Cómo detectas el modo edición y por qué usar el parámetro de la URL es más seguro que guardar una marca en sessionStorage o localStorage.
+1. Cómo detectas el modo edición (expresión regular y Datos.obtenerPedido) y por qué usar el parámetro de la URL es más seguro que guardar una marca en sessionStorage o localStorage.
 2. Cómo reutilizas la validación y el guardado de P5 sin duplicar código, y cómo logras que guardar con el mismo número actualice en vez de crear.
 3. Qué pasa si el pedido a editar ya no existe o el parámetro es inválido.
-4. Cómo cargas el detalle en la tabla sin recalcular los valores con los precios actuales del catálogo.
+4. Por qué el foco al título va dentro de DOMContentLoaded y no directo, y por qué PedidoDetalle.cargar no recalcula los valores guardados.
 Después de esta explicación, entrega el código.
 
 E – ESTRUCTURA (FORMATO DE SALIDA)
-Entrega cada archivo en un bloque de código separado, encabezado por su ruta exacta:
-- js/pedidos.js (completo, con los cambios integrados).
-- js/pedido-detalle.js solo si hubo un ajuste mínimo: indica exactamente qué se cambia, o confirma que no hace falta.
-Comentarios claros en español dentro del código. Al final agrega:
-(a) Una lista breve de supuestos técnicos (por ejemplo, que tras actualizar se vuelve a Pedidos Ingresados).
+Entrega un solo archivo en un bloque de código, encabezado por su ruta exacta: js/pedidos.js (completo, con los cambios integrados y sin alterar el resto de las funciones). Confirma en una línea que no se modificó ningún otro archivo. Comentarios claros en español dentro del código. Al final agrega:
+(a) Una lista breve de supuestos técnicos (por ejemplo, que tras actualizar se vuelve a Pedidos Ingresados y qué pasa si otra pestaña eliminó el pedido).
 (b) Una checklist que verifique una por una las 8 condiciones de la sección C.
 
 T – TONO
