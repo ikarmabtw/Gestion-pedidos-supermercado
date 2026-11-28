@@ -44,6 +44,11 @@ Reglas del equipo:
 | P7  |   3   | 5, 9 | Vista Pedidos Ingresados: tabla, selección única y eliminar| Completado | Carlos|
 | P8  |   3   | 4, 5 | Editar pedido desde Pedidos Ingresados|Completado|Carlos|
 | P9  |   3   | 2    | Tarjetas del dashboard del perfil user | Completado |Carlos|
+| P10 |   4   | 6, 7 | Base de datos del admin: ampliar window.Datos (CRUD de productos, producto en uso y estado de procesamiento del pedido)| [pendiente] | [por asignar]|
+| P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | [pendiente] | [por asignar]|
+| P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| [pendiente]|[por asignar]|
+| P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|[por asignar]|
+| P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]| [por asignar]|
 
 
 ## P1 - Plantilla base HEAD / BODY / FOOT (RIU 1)
@@ -1748,3 +1753,120 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P9-
 | CP13 | Verificación | Positivo | 2 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en `js/app.js` y `views/dashboard.html`, y consola abierta en el dashboard | 0 resultados y consola sin errores | 0 coincidencias en los 5 casos. En `js/app.js` solo aparece `sessionStorage`, que ya estaba antes del P9 para leer la sesión. El único color nuevo del CSS es `#E5EBF3`. La consola quedó sin errores con `user` y con `admin`. Sin captura | OK |
 
 ---
+
+## P10 - Base de datos del admin: productos, producto en uso y procesamiento de pedido (RIU 6 y 7)
+
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude
+- **Ejecutado por:** Carlos
+- **Hito / RIU:** Hito 4 / RIU 6 y 7
+- **Origen:** primer prompt del Hito 4 (perfil admin). `window.Datos` solo tiene lectura de productos (`listarProductos` y `listarProductosPedibles`) y no guarda el resultado del procesamiento de un pedido. Sin esta base no se pueden programar la vista Productos (P11), el formulario de producto (P12), Procesamiento de Pedido (P13) ni las tarjetas del dashboard del admin (P14).
+- **Archivos afectados:** `js/data.js` (se extiende; es el único archivo que se modifica). No se modifica ninguna vista, ni `css/styles.css`, ni los demás archivos JS.
+- **Decisiones de diseño (fuera del texto de los RIU):** (1) el resultado del procesamiento se guarda dentro del propio pedido, en el campo opcional `procesamiento`, sin crear una clave nueva en localStorage; (2) un producto está "en uso" si aparece en el detalle de algún pedido guardado (Pedidos, Pedidos Ingresados y Procesamiento leen todos de `ms_pedidos`; no existe otro histórico); (3) `Datos.eliminarProducto` no bloquea un producto en uso, porque los RIU no lo prohíben y los pedidos guardan en su detalle el nombre y el valor; (4) cualquier combinación de V.B. y Enviar cuenta como pedido procesado; (5) los pedidos no descuentan stock, porque los RIU no lo piden.
+
+### Prompt completo
+
+```
+R – ROL
+Actúa como desarrollador frontend senior experto en JavaScript puro (ES6+), especializado en capas de datos sobre localStorage sin dependencias y en código simple y comentado para estudiantes principiantes.
+
+E – ENFOQUE
+Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 4, perfil admin. Este prompt (P10) NO programa ninguna vista: amplía la capa de datos js/data.js para que los siguientes prompts puedan programar la vista Productos (P11), el formulario de producto (P12), Procesamiento de Pedido (P13) y las tarjetas del dashboard del admin (P14). Estado actual del proyecto (NO se reescribe):
+- Las vistas del perfil user (dashboard, Pedidos con modo edición y Pedidos Ingresados) están terminadas y usan window.Datos. Las vistas del perfil admin views/productos.html, views/producto-form.html y views/procesamiento.html existen solo como páginas con el menú, el pie y un <h1>. NO se tocan en este prompt.
+- Plantilla, login, sesión y control de acceso: js/layout.js, js/auth.js, js/auth-guard.js y js/app.js. NO se modifican.
+- js/validaciones.js (window.Validaciones), js/modal.js (window.Modal), js/pedido-detalle.js (window.PedidoDetalle), js/pedidos.js, js/pedidos-ingresados.js y css/styles.css NO se modifican.
+
+Contrato actual de js/data.js (se conserva sin cambiar su comportamiento). El archivo es una función autoejecutable (IIFE) con "use strict" que usa var y funciones con nombre. Es el ÚNICO archivo que usa localStorage, con las claves "ms_productos" y "ms_pedidos" (en JSON). Internamente tiene los arreglos productos y pedidos, los datos de prueba productosPrueba y pedidosPrueba, y las funciones copiar, esArregloDeObjetos, esArregloValido, leerClave, escribirClave y cargarDatos. Expone window.Datos con:
+  listarProductos() devuelve una copia del arreglo de productos {numero, nombre, cantidad, valor, estado} (estado: "Habilitado" o "Deshabilitado").
+  listarProductosPedibles() devuelve solo los productos con estado "Habilitado" y cantidad mayor que 0.
+  listarPedidos() devuelve una copia del arreglo de pedidos, ordenado por numero ascendente.
+  obtenerPedido(numero) devuelve el pedido o null (compara con Number()).
+  guardarPedido(pedido) si pedido.numero es null crea el pedido con el siguiente número (mínimo 1001); si el número ya existe, lo actualiza; si se entrega un número que no existe, crea el pedido con ese mismo número; recalcula el total y devuelve el pedido guardado.
+  eliminarPedido(numero) devuelve true o false.
+  calcularTotal(detalle) devuelve la suma de valorVenta.
+  restablecer() vuelve a cargar los datos de prueba.
+Un pedido es {numero, nombre, run, telefono, correo, direccion, detalle: [{cantidad, productoNumero, producto, valorUnitario, valorVenta}], total}.
+
+Datos de prueba (NO se cambian): 12 productos con los números 3001 a 3013 (falta el 3006; el 3004 Aceite Vegetal 900ml está "Deshabilitado" con cantidad 0) y 5 pedidos con los números 1001 a 1005. Los productos que aparecen en el detalle de esos pedidos son 3001, 3002, 3003, 3005, 3007, 3009, 3010, 3011 y 3013. Los productos 3004, 3008 y 3012 no aparecen en ningún pedido.
+
+Requerimientos que se implementan (texto del documento de requerimientos):
+- RIU 6: la vista Productos muestra los productos en una tabla con PRODUCTO_NUMERO, NOMBRE, CANTIDAD, VALOR y ESTADO, y permite ingresar, editar y eliminar. Reglas: los productos no se podrán deshabilitar en el selector Estado si están siendo usados en las vistas Pedidos, Pedido Ingresado o Procesamiento de Pedido. El valor de un producto se puede modificar siempre y cuando no esté deshabilitado y no sea usado en las vistas Pedidos ni Pedido Ingresado, ni en el histórico de estas vistas. Si un producto llega a tener cantidad cero, queda deshabilitado automáticamente, impidiendo ser usado en Pedidos, Pedido Ingresado o Procesamiento de Pedido.
+- RIU 7: la vista Procesamiento de Pedido tiene dos pasos. Paso 1: listado de pedidos ingresados con selección de uno solo y botón Procesar. Paso 2 (Visto Bueno): los datos del pedido en solo lectura y los selectores V.B. (Sí / No / Pendiente) y Enviar (Producción / Bodega); Aceptar queda restringido hasta completar ambos selectores.
+
+Mockups de referencia (solo para entender para qué se usan los datos; este prompt no dibuja nada):
+- MK_13 y MK_16 (Productos): tabla con el producto 3004 en gris por estar deshabilitado, y el modal de confirmación al eliminar un producto.
+- MK_30 y MK_31 (Ingresar y Editar Producto): el Producto Número se escribe a mano (el mockup usa el 3006); en MK_31 el valor del producto 3002 está bloqueado y aparece la nota "Producto en uso: no se puede modificar el valor ni deshabilitar".
+- MK_19, MK_19 B, MK_20, MK_21, MK_33 y MK_37 (Procesamiento de Pedido): el Paso 1 lista los pedidos ingresados; el modal final dice "Pedido procesado correctamente" y "Pedido N° 1001 · V.B.: Sí · Enviado a: Producción".
+- MK_05 (dashboard del admin): tarjetas "Productos" (12 registrados) y "Procesamiento de Pedido" (5 pedidos por procesar).
+
+Restricciones técnicas:
+- JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server.
+- Prohibido fetch() e innerHTML. Prohibido crear archivos nuevos.
+- js/data.js sigue siendo el único archivo que usa localStorage y se mantienen las dos claves "ms_productos" y "ms_pedidos". No se crean claves nuevas.
+- Mantén el estilo del archivo existente (IIFE, "use strict", var y funciones con nombre). Comentarios en español y código simple, con funciones pequeñas y nombres claros.
+
+C – CLARIDAD EN LA TAREA
+Amplía js/data.js. El único archivo que se modifica es js/data.js: no modifiques ninguna vista, ningún otro archivo JS ni css/styles.css. Conserva sin cambios el código y el comportamiento existentes (datos de prueba, validación del almacenamiento y todas las funciones actuales de window.Datos), salvo el único cambio indicado en la condición 5. Cumple estas condiciones verificables:
+
+1. Datos.obtenerProducto(numero): devuelve una copia del producto con ese número o null si no existe. Compara con Number(), igual que obtenerPedido.
+
+2. Datos.guardarProducto(producto): guarda un producto en ms_productos y devuelve una copia del producto guardado.
+- Si producto no es un objeto, devuelve null y no guarda nada.
+- Convierte numero, cantidad y valor con Number(). El nombre se guarda tal como llega, sin modificarlo.
+- Si producto.numero es null o undefined, crea el producto con el siguiente número: el mayor número existente más 1, con mínimo 3001.
+- Si el número ya existe, actualiza ese producto (conserva su posición); si no existe, lo crea con ese mismo número. Después de crear, deja el arreglo ordenado por numero ascendente.
+- Regla RIU 6 (cantidad cero): si la cantidad es 0, el estado queda siempre "Deshabilitado", aunque llegue "Habilitado". Para el resto, el estado queda "Deshabilitado" si llega "Deshabilitado" y "Habilitado" en cualquier otro caso.
+- No valida formatos ni las reglas de producto en uso: eso lo hace el formulario en el P12.
+
+3. Datos.eliminarProducto(numero): elimina el producto, guarda ms_productos y devuelve true; si no existe devuelve false. No bloquea los productos en uso (decisión de diseño documentada: los pedidos guardan el nombre y el valor en su detalle).
+
+4. Datos.productoEnUso(numero): devuelve true si el detalle de algún pedido guardado tiene una línea con Number(productoNumero) igual a Number(numero), y false en cualquier otro caso (incluido un producto que no existe o un pedido con detalle que no es un arreglo). Comenta en el código que Pedidos, Pedidos Ingresados y Procesamiento de Pedido leen todos de ms_pedidos, por lo que este es el único "uso" que existe.
+
+5. Procesamiento de pedido (RIU 7). Un pedido puede tener el campo opcional procesamiento = {vistoBueno: "Sí" | "No" | "Pendiente", enviarA: "Producción" | "Bodega"}. Si el campo no existe, el pedido está "por procesar". No agregues el campo a los datos de prueba (los 5 pedidos de prueba quedan por procesar).
+- Datos.listarPedidosPorProcesar(): devuelve una copia de los pedidos que no tienen procesamiento, ordenada por numero ascendente.
+- Datos.procesarPedido(numero, vistoBueno, enviarA): si el pedido no existe, o vistoBueno no es uno de "Sí", "No" o "Pendiente", o enviarA no es "Producción" o "Bodega", devuelve null y no cambia nada. En caso contrario guarda en ese pedido procesamiento = {vistoBueno, enviarA} (si ya tenía uno, lo reemplaza), guarda ms_pedidos y devuelve una copia del pedido. Cualquier combinación válida cuenta como pedido procesado.
+- Único cambio permitido en una función existente: Datos.guardarPedido, cuando actualiza un pedido que ya existe, debe conservar el procesamiento que ese pedido ya tenía (para que editar un pedido desde Pedidos Ingresados no borre su procesamiento). El resto de guardarPedido no cambia. Datos.eliminarPedido no cambia: al eliminar un pedido desaparece también su procesamiento.
+- Datos.obtenerPedido y Datos.listarPedidos devuelven el campo procesamiento cuando existe (ya lo hacen al copiar el pedido; no cambies su lógica).
+
+6. window.Datos expone las 5 funciones nuevas (obtenerProducto, guardarProducto, eliminarProducto, productoEnUso, listarPedidosPorProcesar y procesarPedido; son 6 en total) además de las 8 actuales, que siguen igual. Datos.restablecer() deja los 12 productos, los 5 pedidos y todos los pedidos por procesar.
+
+7. Comportamiento que NO cambia (verifícalo): listarProductos, listarProductosPedibles, listarPedidos, obtenerPedido, guardarPedido (crear con número null desde 1001 y actualizar un número existente), eliminarPedido, calcularTotal y restablecer; el modo normal y el modo edición de Pedidos, Pedidos Ingresados y el dashboard del user, que usan estas funciones.
+
+8. Fuera de alcance (no lo programes): vistas, estilos, validaciones del formulario de producto, bloqueo de campos por producto en uso, descuento de stock al enviar pedidos y cualquier cambio en pedido-detalle.js o en las vistas del user.
+
+RAZONAMIENTO PASO A PASO
+Antes de escribir el código, explica brevemente en una lista numerada:
+1. Cómo agregas las funciones nuevas sin cambiar el comportamiento de las existentes y cuál es el único cambio que haces en guardarPedido.
+2. Cómo decides el estado de un producto al guardarlo (cantidad 0, estado recibido) y por qué ordenas el arreglo después de crear.
+3. Cómo defines que un producto está en uso y por qué alcanza con revisar el detalle de los pedidos guardados.
+4. Cómo guardas el procesamiento dentro del pedido y qué pasa con él cuando el pedido se edita o se elimina.
+Después de esta explicación, entrega el código.
+
+E – ESTRUCTURA (FORMATO DE SALIDA)
+Entrega js/data.js completo (con el código existente sin cambios más lo nuevo) en un bloque de código encabezado por su ruta exacta. Confirma en una línea que no se modificó ningún otro archivo. Comentarios claros en español dentro del código. Al final agrega:
+(a) Una lista breve de supuestos técnicos.
+(b) Una checklist que verifique una por una las 8 condiciones de la sección C.
+(c) Una lista de comandos para probar en la consola del navegador (por ejemplo desde views/dashboard.html, que carga data.js) con el resultado esperado de cada uno: guardar el producto 3006, ponerle cantidad 0, productoEnUso(3002) y productoEnUso(3008), eliminarProducto, listarPedidosPorProcesar antes y después de procesarPedido(1001, "Sí", "Producción"), guardarPedido sobre el 1001 ya procesado y restablecer.
+
+T – TONO
+Profesional, claro y funcional. Explicaciones breves y directas, sin relleno. No agregues funciones, campos ni reglas que no estén justificados por los requerimientos, los mockups o este prompt.
+
+A – AUDIENCIA
+Estudiantes de segundo año de Ingeniería Informática, principiantes en desarrollo web, que van a leer, probar y corregir el código a mano. Por eso: simple y comentado. Los usuarios finales son personal de una cadena de supermercados con distintos niveles de experiencia tecnológica.
+```
+
+### Resultado generado
+[pendiente: se completa después de ejecutar el prompt]
+
+### Problemas detectados al probarlo
+- [pendiente]
+
+### Correcciones manuales
+
+| N° | Problema | Archivo | Corrección | Por qué |
+|----|----------|---------|------------|---------|
+| 1 | | | | |
+
+### Validación
+
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P10-CPxx-nombre.png`.
