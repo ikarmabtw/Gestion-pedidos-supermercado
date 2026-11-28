@@ -109,6 +109,7 @@
         var casilla = document.createElement("input");
         casilla.type = "checkbox";
         casilla.className = "tabla-pedidos__casilla";
+        casilla.autocomplete = "off";
         casilla.setAttribute("aria-label", "Seleccionar producto " + producto.numero);
         casilla.addEventListener("change", function () {
             seleccionarFila(casilla, fila, producto);
