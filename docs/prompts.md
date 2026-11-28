@@ -47,7 +47,7 @@ Reglas del equipo:
 | P10 |   4   | 6, 7 | Base de datos del admin: ampliar window.Datos (CRUD de productos, producto en uso y estado de procesamiento del pedido)| Completado | Carlos|
 | P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | Completado | Carlos|
 | P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| Completado |Carlos|
-| P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|[por asignar]|
+| P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|Carlos|
 | P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]| [por asignar]|
 
 
@@ -2315,3 +2315,203 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P12
 | CP24 | Verificación | Positivo | 6 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos y consola abierta en Ingresar, Editar y los modales | 0 resultados, sin errores y sin `localStorage` ni `sessionStorage` en `producto-form.js` | La búsqueda en los `.html`, `.js` y `.css` da 0 resultados, `producto-form.js` no usa `localStorage` ni `sessionStorage` y la consola no muestra errores. (Sin captura.) | Sí |
 | CP25 | Verificación | Positivo | 6, 6.1 y 6.2 | En Productos presionar Ingresar; luego seleccionar el 3002 y presionar Editar | Ingresar abre `producto-form.html` y Editar abre `producto-form.html?editar=3002` | Ingresar abre `producto-form.html` y Editar abre `producto-form.html?editar=3002`. (Sin captura.) | Sí |
 ---
+
+---
+
+## P13 - Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (V.B., Enviar a y Aceptar) (RIU 7)
+
+- **Fecha:** 28-11-2026
+- **Herramienta:** Copilot + Claude
+- **Ejecutado por:** Carlos
+- **Hito / RIU:** Hito 4 / RIU 7
+- **Origen:** tercer prompt de vistas del perfil admin. El P10 dejó listas `Datos.listarPedidosPorProcesar` y `Datos.procesarPedido`; `views/procesamiento.html` solo tiene el `<h1>` y `js/procesamiento.js` está vacío. Un primer borrador del P13 se descartó antes de ejecutarlo porque usaba funciones, columnas y clases que no existen en el proyecto (`protegerRuta`, `obtenerPedidos`, `actualizarEstadoPedido`, Fecha, Usuario, `.btn-primary`) y valores de los selectores que no coinciden con el RIU 7.
+- **Archivos afectados:** `views/procesamiento.html` (completo), `js/procesamiento.js` (completo) y `css/styles.css` (solo reglas nuevas al final). No se modifica ningún otro archivo.
+- **Decisiones de diseño (fuera del texto de los RIU):** (1) el Paso 1 lista solo los pedidos por procesar, por eso un pedido procesado sale del listado (MK_19 muestra los 5 de prueba y MK_05 "5 pedidos por procesar"); (2) "Enviar a" queda deshabilitado hasta elegir V.B. (nota de MK_20) y, si V.B. vuelve a "Seleccionar", "Enviar a" se vacía y se deshabilita; (3) Aceptar guarda de inmediato y muestra el modal de éxito de MK_37, sin modal de confirmación previo porque los mockups no lo muestran; (4) Volver regresa al Paso 1 sin guardar y sin pedir confirmación; (5) cualquier combinación de V.B. y destino cuenta como pedido procesado (decisión del P10); (6) si el pedido ya no existe al procesarlo, se vuelve al Paso 1 sin mensaje, igual que P11 con un producto ya eliminado.
+
+### Prompt completo
+
+```
+R – ROL
+Actúa como desarrollador frontend senior experto en HTML5 semántico, CSS3 y JavaScript puro (ES6+), especializado en tablas con selección, formularios de solo lectura, flujos de dos pasos accesibles (WCAG AA) y código simple y comentado para estudiantes principiantes.
+
+E – ENFOQUE
+Continuamos el Sistema de Gestión de Pedidos de la cadena de supermercados Mercado Sur. Estamos en el Hito 4, perfil admin. Este prompt (P13) programa la vista Procesamiento de Pedido, que tiene dos pasos: el Paso 1 (listado de pedidos por procesar, selección de uno solo y botón Procesar) y el Paso 2 (datos del pedido en solo lectura, selectores V.B. y Enviar a, botones Volver y Aceptar y modal final). Estado actual del proyecto (NO se reescribe):
+- Plantilla base: js/layout.js genera una sola vez el HEAD y el FOOT, arma los menús según el perfil de la sesión y marca la vista actual con aria-current="page". También crea el botón Cerrar sesión (id="btn-logout"). NO se modifica.
+- Login y sesión: index.html y js/auth.js. Contrato de sesión: sessionStorage["sesion"] = {"usuario": "...", "nombre": "...", "perfil": "admin" | "user"}. Usuarios de prueba: admin / admin1234 y user / user1234. NO se modifica.
+- Control de acceso: js/auth-guard.js (en el <head> de las 6 vistas, sin defer) oculta la página hasta confirmar el acceso, redirige si no hay sesión y bloquea con el modal "Acceso restringido" a un perfil que abre la vista del otro. Las vistas productos, producto-form y procesamiento son solo del perfil admin. NO se modifica y NO hay que programar ninguna protección de ruta.
+- Cada vista de views/ tiene <body data-raiz="../" data-vista="..."> y contiene <header id="app-header">, <main id="contenido" class="contenido-principal"> y <footer id="app-footer">. Los scripts van al final del <body>: primero layout.js y luego auth.js, y después los propios de la vista.
+- views/procesamiento.html hoy tiene el <h1>Procesamiento de Pedido</h1>, un <div class="contenedor-vacio"> (un marcador que se elimina) y solo los scripts layout.js y auth.js. js/procesamiento.js existe pero está vacío (0 bytes). Las vistas del perfil user y las vistas Productos y Formulario de producto están terminadas y NO se tocan.
+- css/styles.css ya define los tokens (--azul-marca #0057B8, --blanco, --campo #CCD8E8, --texto-principal #1F1F1F, --texto-secundario #595959, --rojo #DB0B00, --gris-deshabilitado #9E9E9E, --gris-calculado #E5E5E5, --borde-tabla #D9D9D9, --tam-titulo 20px, --tam-texto 14px, fuente Geist local), los botones .boton con .boton--azul, .boton--rojo y .boton--borde (todos con estado :disabled) y el modal (.modal*). Se reutilizan, SIN modificarlas ni duplicarlas:
+  - De Pedidos Ingresados (P7): .tabla-pedidos-scroll, .tabla-pedidos (table-layout fixed y min-width 640 px, las mismas 5 columnas más la casilla que necesita el Paso 1), .tabla-pedidos__celda-seleccion, .tabla-pedidos__casilla, .tabla-pedidos__fila--seleccionada, .tabla-pedidos__derecha, .tabla-pedidos__sin-pedidos, .ayuda-seleccion, .pedido-acciones (botones alineados a la derecha) y .detalle-solo-lectores (oculta texto solo visualmente).
+  - De Productos (P11): .tabla-productos__ayuda-oculta (visibility: hidden, para ocultar el texto de ayuda sin mover los botones).
+  - Del formulario de Pedidos (P5): .form-pedido__rejilla (dos columnas), .form-pedido__campo, .form-pedido__campo--ancho, .login__entrada (campo con ícono a la izquierda).
+  - De la tabla Detalle Pedido (P6): .detalle-scroll, .tabla-detalle (cuatro columnas: 18%, 42%, 20% y 20%), .tabla-detalle__fila, .tabla-detalle__celda, .tabla-detalle__celda--calculada (celda gris con texto azul alineado a la derecha), .tabla-detalle__texto-derecha, .detalle-total y .detalle-total__campo.
+  - Del formulario de Producto (P12): .form-producto__entrada--selector, .form-producto__selector (un <select> nativo sin borde dentro de .login__entrada) y .form-producto__flecha.
+- Íconos existentes en assets/img/: alerta.svg, ayuda.svg, caja.svg, candado.svg, cantidad.svg, correo.svg, dolar.svg, etiqueta.svg, exito.svg, facebook.svg, flecha-abajo.svg, flecha-arriba.svg, instagram.svg, linkedin.svg, llave.svg, logo.svg, ojo.svg, ojo-oculto.svg, tarjeta-id.svg, telefono.svg, ubicacion.svg y usuario.svg.
+
+Módulos compartidos (ya existen; NO se reescriben ni se modifican):
+- js/data.js expone window.Datos. Es el ÚNICO archivo que usa localStorage (claves "ms_productos" y "ms_pedidos"). Para esta vista se usan:
+  Datos.listarPedidosPorProcesar() devuelve una copia de los pedidos que no tienen el campo procesamiento, ordenada por numero ascendente.
+  Datos.obtenerPedido(numero) devuelve una copia del pedido o null.
+  Datos.procesarPedido(numero, vistoBueno, enviarA) guarda en el pedido procesamiento = {vistoBueno, enviarA} y devuelve una copia del pedido. Devuelve null y no cambia nada si el pedido no existe, si vistoBueno no es "Sí", "No" o "Pendiente", o si enviarA no es "Producción" o "Bodega".
+  Datos.calcularTotal(detalle) devuelve la suma de valorVenta.
+  Datos.restablecer() vuelve a cargar los datos de prueba.
+  Un pedido es {numero, nombre, run, telefono, correo, direccion, detalle: [{cantidad, productoNumero, producto, valorUnitario, valorVenta}], total} y, una vez procesado, además procesamiento.
+- js/validaciones.js expone window.Validaciones. Para esta vista se usa formatearCLP(n), que devuelve texto como "$1.200".
+- js/modal.js expone window.Modal.mostrar({tipo, titulo, mensaje, textoAceptar, textoCancelar, alAceptar, alCancelar, alCerrar}). tipo es "error", "exito", "aviso" o "confirmar". Solo hay un modal abierto a la vez. Escape equivale a Aceptar en los modales de un botón. Al cerrar devuelve el foco al elemento previo salvo que un callback lo mueva.
+
+Datos de prueba (NO se cambian): 5 pedidos, todos por procesar: 1001 María Pérez (maria@correo.cl, +56911111111, $6.900), 1002 Juan Soto (juan@correo.cl, +56922222222, $8.400), 1003 Ana Díaz (ana@correo.cl, +56933333333, $22.100), 1004 Pedro Rojas (pedro@correo.cl, +56944444444, $15.990) y 1005 Luisa Vera (luisa@correo.cl, +56955555555, $12.750). El 1001 tiene RUN 12.345.678-K, dirección Av. Libertad 123 y el detalle 2 × Tallarines 400g a $1.200 ($2.400) y 3 × Arroz Grado 1 1kg a $1.500 ($4.500).
+
+Requerimientos que se implementan (texto del documento de requerimientos):
+- RIU 7, Vista Procesamiento de Pedido: tiene dos pasos. Paso 1: listado de pedidos ingresados con selección de uno solo y botón Procesar. Paso 2 (Visto Bueno): los datos del pedido en solo lectura y los selectores V.B. (Sí / No / Pendiente) y Enviar (Producción / Bodega); Aceptar queda restringido hasta completar ambos selectores.
+- RIU 8 y 10: la vista Procesamiento de Pedido es solo del perfil admin; el perfil user no puede acceder a ella.
+
+Mockups de referencia:
+- MK_19 (Paso 1 sin selección): título "Procesamiento de Pedido" y debajo, en gris, "Paso 1 de 2 — Listado". Tabla con encabezado azul y columnas [casilla] · "Número Pedido" · "Nombre Completo" · "Correo" · "Teléfono" · "Total" (alineado a la derecha, formato CLP), con los 5 pedidos de prueba. Debajo, el texto de ayuda gris "Seleccione un pedido para procesar". A la derecha, el botón Procesar DESHABILITADO (gris).
+- MK_19 B (con una fila seleccionada, 1001): casilla marcada (relleno azul con marca blanca), fila resaltada en celeste #CCD8E8, texto de ayuda oculto y el botón Procesar azul, habilitado, en el mismo lugar que en MK_19.
+- MK_20 (Paso 2, sin V.B.): título "Procesamiento de Pedido N° 1001" y debajo, en gris, "Paso 2 de 2 — Visto Bueno · Solo lectura". Campos de solo lectura (fondo gris #E5E5E5, texto azul, ícono a la izquierda), con etiquetas sin asterisco: "Nombre completo" (usuario.svg) y "RUN" (tarjeta-id.svg) en la primera fila, "Teléfono" (telefono.svg) y "Correo electrónico" (correo.svg) en la segunda y "Dirección" (ubicacion.svg) a todo el ancho. Después el subtítulo "Detalle Pedido" y una tabla de solo lectura con encabezado azul y columnas "Cantidad" (derecha), "Producto", "Valor Unitario" (derecha) y "Valor Venta" (derecha), con las celdas en gris y texto azul. Debajo, a la derecha, "Total" con su valor en una caja gris. Luego los selectores "V.B. *" (a la izquierda, con el texto "Seleccionar", fondo celeste #CCD8E8 y una flecha a la derecha) y "Enviar a *" (a la derecha, DESHABILITADO: caja gris vacía) con la nota gris "Seleccione V.B. para habilitar el destino." debajo. Abajo a la derecha, los botones Volver (rojo) y Aceptar (deshabilitado, gris).
+- MK_21 (Paso 2 completo): V.B. "Sí" y Enviar a "Bodega", ambos con fondo celeste y texto azul; la nota desaparece y Aceptar se ve azul, habilitado.
+- MK_33 (selector Enviar a abierto): lista con las opciones "Producción" y "Bodega", la elegida con una marca; es el desplegable nativo del <select>, no se replica la marca.
+- MK_37 (modal final): ícono de éxito (marca blanca sobre círculo azul), título azul "Pedido procesado correctamente", mensaje azul "Pedido N° 1001 · V.B.: Sí · Enviado a: Producción" y un solo botón azul Aceptar. Detrás se ve el Paso 2 oscurecido.
+
+Restricciones técnicas:
+- HTML5, CSS3 y JavaScript puro (ES6+). Prohibido usar frameworks, librerías o CDN. Sin módulos ES (type="module"): el proyecto se abre con doble clic o con Live Server y los archivos comparten objetos globales (window.Datos, window.Validaciones, window.Modal).
+- Prohibido CSS o JS embebido: nada de <style>, <script> con código dentro del HTML, atributos onclick ni style="". Para cambiar estilos desde JS usa clases CSS.
+- Prohibido usar fetch(). Prohibido usar innerHTML: crea los elementos con createElement y textContent.
+- Rutas relativas: en views/ llevan ../ y se leen de data-raiz.
+- Tokens de diseño existentes; no agregues colores fuera de los tokens.
+- No guardes nada nuevo en sessionStorage ni en localStorage: el estado de la vista vive en variables de la función autoejecutable.
+- Comentarios en español y código simple, con funciones pequeñas y nombres claros.
+
+C – CLARIDAD EN LA TAREA
+Programa la vista Procesamiento de Pedido. No modifiques js/layout.js, js/auth.js, js/auth-guard.js, js/app.js, js/data.js, js/validaciones.js ni js/modal.js. No modifiques js/pedidos.js, js/pedido-detalle.js, js/pedidos-ingresados.js, js/productos.js ni js/producto-form.js, ni ninguna otra vista. Usa window.Datos, window.Validaciones y window.Modal; no repitas sus reglas ni sus textos. No crees un modal propio: usa Modal.mostrar. Cumple estas condiciones verificables:
+
+1. views/procesamiento.html (completo): se mantienen <body data-raiz="../" data-vista="procesamiento">, el header, el footer y auth-guard.js en el <head>; después de layout.js y auth.js se agregan data.js, validaciones.js, modal.js y procesamiento.js (en ese orden). <main id="contenido" class="contenido-principal procesamiento"> contiene dos secciones y se elimina el <div class="contenedor-vacio">:
+- <section id="paso1" aria-labelledby="titulo-paso1"> con <h1 id="titulo-paso1" tabindex="-1">Procesamiento de Pedido</h1>, <p class="procesamiento__paso">Paso 1 de 2 — Listado</p>, <div id="tabla-pendientes-contenedor" class="tabla-pedidos-scroll"></div>, <p id="ayuda-seleccion" class="ayuda-seleccion">Seleccione un pedido para procesar</p> y <div class="pedido-acciones"> con <button type="button" id="btn-procesar" class="boton boton--azul" disabled>Procesar</button>.
+- <section id="paso2" aria-labelledby="titulo-paso2" hidden> con <h1 id="titulo-paso2" tabindex="-1"></h1> (el texto lo escribe el JS), <p class="procesamiento__paso">Paso 2 de 2 — Visto Bueno · Solo lectura</p> y, en este orden:
+  a) <div class="form-pedido__rejilla"> con cinco <div class="form-pedido__campo"> (el de Dirección también con la clase form-pedido__campo--ancho). Cada uno lleva un <label for> con el texto de MK_20 y un <div class="login__entrada procesamiento__lectura"> con su ícono (<img src="../assets/img/..." alt="" aria-hidden="true">) y un <input type="text" readonly aria-readonly="true"> con los ids ver-nombre, ver-run, ver-telefono, ver-correo y ver-direccion.
+  b) <h2 id="titulo-detalle-proceso">Detalle Pedido</h2>, un <div class="detalle-scroll"> con la <table class="tabla-detalle" aria-labelledby="titulo-detalle-proceso"> (con <thead> fijo y <tbody id="detalle-lectura">) y debajo <div class="procesamiento__total"><div class="detalle-total"><label for="ver-total">Total</label><output id="ver-total" class="detalle-total__campo"></output></div></div>.
+  c) Otro <div class="form-pedido__rejilla"> con dos <div class="form-pedido__campo">: "V.B. *" y "Enviar a *". Cada uno tiene su <label for>, un <div class="login__entrada form-producto__entrada--selector"> con el <select> (clase form-producto__selector) y la flecha <img class="form-producto__flecha" src="../assets/img/flecha-abajo.svg" alt="" aria-hidden="true">. #select-vb tiene las opciones <option value="" selected>Seleccionar</option>, "Sí", "No" y "Pendiente". #select-enviar tiene <option value="" selected>Seleccionar</option>, "Producción" y "Bodega", empieza con el atributo disabled y su aria-describedby apunta a <p id="nota-enviar" class="procesamiento__nota" aria-live="polite">Seleccione V.B. para habilitar el destino.</p>, que va dentro del mismo <div class="form-pedido__campo">.
+  d) <div class="pedido-acciones"> con <button type="button" id="btn-volver" class="boton boton--rojo">Volver</button> y <button type="button" id="btn-aceptar" class="boton boton--azul" disabled>Aceptar</button>, en ese orden, alineados a la derecha.
+
+2. Paso 1, tabla (se arma con createElement en js/procesamiento.js, dentro de #tabla-pendientes-contenedor, con <caption> oculto visualmente "Lista de pedidos por procesar", <thead> y <tbody>). Para ocultar texto solo visualmente reutiliza .detalle-solo-lectores; no crees otra clase. La <table> usa la clase "tabla-pedidos":
+- Encabezado azul #0057B8 con texto blanco: una primera columna vacía para las casillas (con <th scope="col"> y el texto "Seleccionar" oculto con .detalle-solo-lectores) y "Número Pedido", "Nombre Completo", "Correo", "Teléfono" y "Total" (este último alineado a la derecha con .tabla-pedidos__derecha).
+- Una fila por cada pedido de Datos.listarPedidosPorProcesar(), en orden ascendente por número (ordena la copia en la vista por si acaso). Cada fila tiene un <input type="checkbox"> con aria-label "Seleccionar pedido [número]" y las celdas con número, nombre, correo, teléfono y total con Validaciones.formatearCLP.
+- Si no hay pedidos por procesar, la tabla muestra una sola fila con el texto "No hay pedidos por procesar." ocupando todas las columnas (celda con .tabla-pedidos__sin-pedidos), el texto de ayuda se oculta y Procesar queda deshabilitado.
+- Los textos largos (un nombre o un correo de 255 caracteres sin espacios) se parten dentro de la celda sin ensanchar la tabla (ya lo hace .tabla-pedidos).
+
+3. Selección de una sola fila (mismo comportamiento que Pedidos Ingresados y Productos):
+- La selección se hace solo con las casillas (no con un clic en la fila). Al marcar una casilla, cualquier otra que estuviera marcada se desmarca, de modo que nunca haya dos filas seleccionadas. Al desmarcar la casilla seleccionada, no queda ninguna fila seleccionada.
+- La fila seleccionada se resalta con la clase existente .tabla-pedidos__fila--seleccionada (MK_19 B). El estado marcado es el nativo de la casilla (checked); no agregues aria-checked a un <input type="checkbox"> nativo.
+
+4. Botón Procesar y texto de ayuda:
+- Procesar está deshabilitado (atributo disabled) hasta que haya una fila seleccionada y se vuelve a deshabilitar si se quita la selección.
+- El texto de ayuda se ve solo cuando hay pedidos y ninguno está seleccionado. Se oculta agregando la clase existente .tabla-productos__ayuda-oculta (NO uses el atributo hidden ni display: none, para que el botón Procesar no cambie de posición, como en MK_19 y MK_19 B; un cambio de posición haría que se pierda un clic).
+- Al pulsar Procesar se lee el pedido con Datos.obtenerPedido(número). Si devuelve null, se vuelve a dibujar el Paso 1 y no pasa nada más. Si existe, se oculta #paso1 (atributo hidden), se muestra #paso2 (se quita su hidden), se cargan los datos de la condición 5 y el foco pasa al título del Paso 2.
+
+5. Paso 2, datos en solo lectura:
+- El título dice "Procesamiento de Pedido N° [número]" (con "N°" y el número del pedido).
+- Los cinco campos muestran nombre, RUN, teléfono, correo y dirección del pedido (asignando .value; son readonly y no se pueden editar).
+- El <tbody id="detalle-lectura"> tiene una fila por cada línea de pedido.detalle, en el mismo orden, con las clases .tabla-detalle__fila y celdas .tabla-detalle__celda .tabla-detalle__celda--calculada: Cantidad (el número tal cual, a la derecha), Producto (texto a la izquierda, con la clase nueva .procesamiento__celda-texto), Valor Unitario y Valor Venta (ambos con Validaciones.formatearCLP, a la derecha). Los <th> de Cantidad, Valor Unitario y Valor Venta llevan .tabla-detalle__texto-derecha.
+- #ver-total muestra Validaciones.formatearCLP(Datos.calcularTotal(pedido.detalle)).
+- Cada vez que se abre el Paso 2 se reescriben los campos, las filas y el total (vacía el <tbody> con replaceChildren() antes de dibujar) para que no queden datos del pedido anterior. Si el detalle no es un arreglo o está vacío, la tabla queda sin filas y el total es $0.
+- No hay ningún control editable en el Paso 2, salvo los selectores V.B. y Enviar a.
+
+6. Selectores V.B., Enviar a y botón Aceptar:
+- Al abrir el Paso 2 siempre: V.B. habilitado y en "Seleccionar", Enviar a en "Seleccionar", con el atributo disabled, y su contenedor con la clase nueva .procesamiento__entrada--deshabilitada (caja gris, MK_20); la nota "Seleccione V.B. para habilitar el destino." visible y Aceptar deshabilitado.
+- Al elegir en V.B. "Sí", "No" o "Pendiente": se habilita Enviar a (se quita disabled y la clase de deshabilitado) y la nota se vacía (textContent = ""), sin que cambie su alto (condición 11).
+- Si V.B. vuelve a "Seleccionar": Enviar a vuelve a "Seleccionar", se deshabilita con su clase y la nota reaparece.
+- Aceptar se habilita solo cuando V.B. y Enviar a tienen una opción elegida (distinta de "Seleccionar") y se deshabilita en cuanto uno vuelve a estar vacío (RIU 7). Cualquier combinación válida es aceptada (por ejemplo V.B. "No" con "Bodega"). Los botones deshabilitados usan el atributo disabled.
+
+7. Botón Aceptar y modal final:
+- Llama a Datos.procesarPedido(número, V.B., Enviar a) con los valores elegidos.
+- Si devuelve el pedido, muestra Modal.mostrar({tipo: "exito", titulo: "Pedido procesado correctamente", mensaje: "Pedido N° [número] · V.B.: [V.B.] · Enviado a: [Enviar a]", textoAceptar: "Aceptar"}) (MK_37; un solo botón, sin Cancelar y sin modal de confirmación previo). El separador es " · " (punto medio con espacios).
+- Al cerrar el modal con Aceptar o con Escape (usa alAceptar, porque Escape equivale a Aceptar), se vuelve al Paso 1: se vuelve a dibujar la tabla con Datos.listarPedidosPorProcesar() (el pedido procesado ya no aparece), sin ninguna fila seleccionada, con Procesar deshabilitado y el texto de ayuda visible, y el foco pasa al título "Procesamiento de Pedido" del Paso 1.
+- Si Datos.procesarPedido devuelve null (por ejemplo, el pedido ya no existe), no se muestra el modal de éxito: se vuelve al Paso 1 redibujado y el foco pasa a su título. No se agregan otros modales ni mensajes.
+
+8. Botón Volver: regresa al Paso 1 sin guardar nada y sin pedir confirmación. El Paso 1 se vuelve a dibujar (sin selección, con Procesar deshabilitado y la ayuda visible) y el foco pasa a su título.
+
+9. js/procesamiento.js (completo): función autoejecutable con "use strict" que solo actúa si data-vista es "procesamiento". Funciones pequeñas con nombres claros (por ejemplo dibujarTabla, seleccionarFila, actualizarBotones, mostrarPaso1, mostrarPaso2, llenarDatosPedido, dibujarDetalle, actualizarSelectores, procesarPedidoActual). El número del pedido seleccionado y el pedido abierto se guardan en variables de la función, no en el almacenamiento. Los datos se leen de Datos al cargar la vista, al abrir el Paso 2 y al volver al Paso 1.
+
+10. css/styles.css: agrega solo las reglas nuevas necesarias al final del archivo, con clases que empiecen con .procesamiento, sin cambiar ninguna regla existente. Reutiliza todo lo listado en el Enfoque, los tokens y el anillo de foco existente. Lo nuevo es: (a) .procesamiento__paso, texto gris (--texto-secundario) con margen inferior de 20 px; (b) .procesamiento__lectura, campo de solo lectura con fondo y borde --gris-calculado, y su <input> readonly con fondo transparente, borde 0, color --azul-marca y cursor default, ocupando todo el ancho; (c) .procesamiento__celda-texto, alineado a la izquierda (text-align: left); (d) .procesamiento__total, contenedor flex alineado a la derecha con 12 px de margen superior; (e) el texto azul de los selectores con una opción elegida (.procesamiento .form-producto__selector:valid { color: var(--azul-marca); }) y el aspecto deshabilitado .procesamiento__entrada--deshabilitada (fondo y borde --gris-calculado, cursor not-allowed); (f) .procesamiento__nota, ubicada en .form-pedido__campo con grid-column: 1 / -1 y grid-row: 3, texto --texto-secundario, line-height 20px, margen superior 4 px y min-height 40 px (reserva su alto aunque esté vacía, para que los botones no se muevan); (g) que .procesamiento__paso y los títulos no desborden en 320 px. No agregues colores fuera de los tokens.
+
+11. Accesibilidad y responsivo:
+- Cada campo y cada selector tiene su <label for>; los campos de solo lectura llevan readonly y aria-readonly="true"; cada casilla tiene su aria-label; el Paso oculto lleva el atributo hidden (no queda en el orden de Tab ni lo lee un lector de pantalla).
+- Orden de Tab en el Paso 2: los cinco campos, V.B., Enviar a (solo si está habilitado), Volver y Aceptar (solo si está habilitado). Contraste mínimo WCAG AA en los textos activos; los estados no dependen solo del color.
+- El texto de ayuda del Paso 1 (con .tabla-productos__ayuda-oculta) y la nota de Enviar a (con min-height) no hacen que se muevan los botones al aparecer o desaparecer.
+- En pantallas de hasta 700 px los campos pasan a una columna (ya lo hace .form-pedido__rejilla). En anchos de 375 y 320 px las dos tablas se desplazan solo dentro de su contenedor y la página no tiene scroll horizontal.
+
+12. Acceso (RIU 8 y 10): la vista ya está protegida por js/auth-guard.js (sin sesión no se muestra; el perfil user ve "Acceso restringido"). No lo reprogrames; solo verifícalo en la checklist.
+
+13. Verificación (no programes nada nuevo): confirma en la checklist que el menú del perfil admin, el botón Cerrar sesión y el bloqueo del perfil user siguen funcionando sin cambios; que las vistas Productos y Formulario de producto y las del perfil user siguen igual; y que después de procesar un pedido Datos.listarPedidosPorProcesar() ya no lo incluye y Datos.obtenerPedido(número).procesamiento tiene {vistoBueno, enviarA}.
+
+14. Fuera de alcance (no lo programes): las tarjetas del dashboard del admin (P14), cualquier cambio en js/data.js, un modal de confirmación antes de guardar, la edición o reproceso de pedidos ya procesados, el descuento de stock y cualquier cambio en las vistas del perfil user o en css/styles.css distinto de las reglas nuevas.
+
+RAZONAMIENTO PASO A PASO
+Antes de escribir el código, explica brevemente en una lista numerada:
+1. Cómo dibujas la tabla del Paso 1 con createElement, cómo reutilizas las clases de P7 y P11 y cómo la vuelves a dibujar al volver del Paso 2.
+2. Cómo cambias entre el Paso 1 y el Paso 2 con el atributo hidden y cómo mueves el foco al título de cada paso.
+3. Cómo dibujas los datos de solo lectura y el detalle sin innerHTML y sin que queden datos del pedido anterior.
+4. Cómo controlas la dependencia entre V.B., Enviar a y Aceptar y cómo evitas que los botones se muevan al aparecer o desaparecer la ayuda y la nota.
+5. Cómo guardas con Datos.procesarPedido, qué pasa si devuelve null y cómo armas el mensaje del modal final.
+Después de esta explicación, entrega el código.
+
+E – ESTRUCTURA (FORMATO DE SALIDA)
+Entrega cada archivo en un bloque de código separado, encabezado por su ruta exacta:
+- views/procesamiento.html (completo).
+- js/procesamiento.js (completo).
+- css/styles.css (solo las reglas nuevas, indicando que se agregan al final).
+Comentarios claros en español dentro del código. Confirma en una línea que no se modificó ningún otro archivo. Al final agrega:
+(a) Una lista breve de supuestos técnicos.
+(b) Una checklist que verifique una por una las 14 condiciones de la sección C.
+
+T – TONO
+Profesional, claro y funcional. Explicaciones breves y directas, sin relleno. No agregues elementos, textos ni reglas que no estén justificados por los requerimientos, los mockups o este prompt.
+
+A – AUDIENCIA
+Estudiantes de segundo año de Ingeniería Informática, principiantes en desarrollo web, que van a leer, probar y corregir el código a mano. Por eso: simple y comentado. Los usuarios finales son personal de una cadena de supermercados con distintos niveles de experiencia tecnológica.
+```
+
+### Resultado generado
+
+[pendiente: se completa después de ejecutar el prompt en Copilot]
+
+### Problemas detectados al probarlo
+
+[pendiente: se completa después de probar el código generado]
+
+### Correcciones manuales
+
+[pendiente: tabla N° | Problema | Archivo | Corrección | Por qué, solo si hay correcciones]
+
+### Validación
+
+Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P13-CPxx-nombre.png`. Se incluyen solo 5 capturas; una misma captura puede cubrir varios casos y el resto de los resultados se deja por escrito.
+
+| ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
+|----|------|------|-----|--------|--------------------|----------------|----|
+| CP01 | Validación | Positivo | 7 | Entrar como `admin` y abrir Procesamiento de Pedido | Paso 1 como MK_19: título "Procesamiento de Pedido", "Paso 1 de 2 — Listado", tabla con los pedidos 1001 a 1005 (casilla, Número Pedido, Nombre Completo, Correo, Teléfono y Total en CLP), el texto "Seleccione un pedido para procesar" y el botón Procesar deshabilitado | | |
+| CP02 | Validación | Positivo | 7 | Marcar la casilla del pedido 1001 | La fila se resalta en celeste, el texto de ayuda se oculta y Procesar se habilita (MK_19 B); el botón no cambia de posición | | |
+| CP03 | Validación | Límite | 7 | Marcar el 1001, luego el 1003 y después desmarcar el 1003 | Nunca hay dos filas marcadas: al marcar el 1003 se desmarca el 1001; al desmarcar el 1003 no queda ninguna, Procesar se deshabilita y la ayuda vuelve a verse | | |
+| CP04 | Validación | Negativo | 7 | Hacer clic en una fila fuera de su casilla | La fila no se selecciona (la selección es solo con la casilla) y Procesar sigue deshabilitado | | |
+| CP05 | Validación | Positivo | 7 | Con el 1001 seleccionado, presionar Procesar | Se muestra el Paso 2 como MK_20: "Procesamiento de Pedido N° 1001" y "Paso 2 de 2 — Visto Bueno · Solo lectura"; el Paso 1 queda oculto y el foco pasa al título | | |
+| CP06 | Validación | Positivo | 7 | Revisar los datos del Paso 2 del pedido 1001 e intentar escribir en ellos | Nombre María Pérez, RUN 12.345.678-K, teléfono +56911111111, correo maria@correo.cl y dirección Av. Libertad 123; detalle 2 Tallarines 400g ($1.200, $2.400) y 3 Arroz Grado 1 1kg ($1.500, $4.500); total $6.900; los campos no se pueden editar | | |
+| CP07 | Validación | Positivo | 7 | Observar los selectores al abrir el Paso 2 | V.B. en "Seleccionar" y habilitado; Enviar a deshabilitado (caja gris) con la nota "Seleccione V.B. para habilitar el destino."; Aceptar deshabilitado | | |
+| CP08 | Validación | Positivo | 7 | Elegir V.B. "Sí" | Enviar a se habilita y la nota desaparece; Aceptar sigue deshabilitado; los botones Volver y Aceptar no cambian de posición | | |
+| CP09 | Validación | Positivo | 7 | Elegir Enviar a "Bodega" y abrir las listas de ambos selectores | Aceptar se habilita (MK_21); V.B. ofrece Sí, No y Pendiente; Enviar a ofrece Producción y Bodega (MK_33) | | |
+| CP10 | Validación | Límite | 7 | Con ambos elegidos, volver V.B. a "Seleccionar" | Enviar a vuelve a "Seleccionar" y se deshabilita, la nota reaparece y Aceptar se deshabilita | | |
+| CP11 | Validación | Positivo | 7 | Con V.B. "Sí" y Enviar a "Producción" en el 1001, presionar Aceptar; luego `Datos.obtenerPedido(1001).procesamiento` | Modal de éxito como MK_37: "Pedido procesado correctamente" y "Pedido N° 1001 · V.B.: Sí · Enviado a: Producción", con un solo botón Aceptar; el pedido guarda `{vistoBueno: "Sí", enviarA: "Producción"}` | | |
+| CP12 | Validación | Positivo | 7 | Cerrar el modal con Aceptar (y repetir con Escape en otro pedido) | Vuelve al Paso 1: el pedido procesado ya no aparece, no hay fila seleccionada, Procesar está deshabilitado, la ayuda es visible y el foco queda en el título | | |
+| CP13 | Validación | Límite | 7 | Procesar un pedido con V.B. "No" y Enviar a "Bodega", y otro con "Pendiente" y "Producción" | Ambas combinaciones se aceptan y el modal muestra los valores elegidos | | |
+| CP14 | Validación | Positivo | 7 | En el Paso 2 de un pedido, presionar Volver | Vuelve al Paso 1 sin guardar y sin pedir confirmación; el pedido sigue en el listado y `Datos.obtenerPedido(número).procesamiento` no existe | | |
+| CP15 | Validación | Límite | 7 | Abrir el Paso 2 del 1001, volver y abrir el del 1002 | Se ven solo los datos del 1002 (detalle y total $8.400) y los selectores vuelven a "Seleccionar", sin restos del pedido anterior | | |
+| CP16 | Validación | Límite | 7 | Procesar los 5 pedidos | El Paso 1 muestra "No hay pedidos por procesar.", la ayuda se oculta y Procesar queda deshabilitado | | |
+| CP17 | Validación | Límite | 7 | Procesar un pedido, recargar con F5 y ejecutar `Datos.restablecer()` | El pedido procesado sigue fuera del listado tras recargar; después de `restablecer()` vuelven los 5 pedidos | | |
+| CP18 | Validación | Negativo | 7 | Marcar el 1005, ejecutar `Datos.eliminarPedido(1005)` en la consola y presionar Procesar | Vuelve al Paso 1 redibujado sin el 1005, sin modal y sin errores en consola | | |
+| CP19 | Validación | Límite | 7 | Navegar con teclado: Tab en ambos pasos, abrir el modal final y usar Escape | Paso 1: casillas y Procesar; Paso 2: campos, V.B., Enviar a (solo si está habilitado), Volver y Aceptar (solo si está habilitado); dentro del modal Tab no sale y Escape equivale a Aceptar y vuelve al Paso 1 | | |
+| CP20 | Validación | Límite | 7 | Probar ambos pasos y el modal a 375 y 320 px de ancho | Las tablas se desplazan solo dentro de su contenedor, los campos quedan en una columna, los botones se ven y la página no tiene scroll horizontal | | |
+| CP21 | Validación | Límite | 7 | Guardar en el 1002 un nombre y un correo de 255 caracteres sin espacios (por consola), abrir el Paso 1 y el Paso 2 de ese pedido | La tabla no se ensancha, los campos de solo lectura no rompen el diseño y la página no tiene scroll horizontal | | |
+| CP22 | Validación | Negativo | 8 y 10 | Iniciar sesión como `user` y abrir `views/procesamiento.html` por URL | Modal "Acceso restringido" en el dashboard | | |
+| CP23 | Verificación | Positivo | 1, 2 y 10 | Con `admin`: revisar el menú, Cerrar sesión, Productos y el formulario de producto | El menú muestra Home, Productos y Procesamiento de Pedido con la vista actual marcada; Cerrar sesión, Productos y el formulario de producto funcionan igual que antes | | |
+| CP24 | Verificación | Positivo | 7 | `git show --stat` del commit del código de la IA y `git diff --ignore-space-at-eol` de los archivos protegidos, las demás vistas y los demás scripts | Solo cambiaron `views/procesamiento.html`, `js/procesamiento.js` y `css/styles.css` (reglas nuevas al final, con prefijo `.procesamiento`); el resto sin cambios | | |
+| CP25 | Verificación | Positivo | 7 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos; consola abierta en las 7 páginas y revisión de las claves de almacenamiento | 0 resultados, consola sin errores y sin claves nuevas en `localStorage` ni `sessionStorage` | | |
