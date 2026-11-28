@@ -11,12 +11,79 @@
     <header id="app-header"></header>
 
     <main id="contenido" class="contenido-principal">
-        <h1>Formulario de Producto</h1>
-        <div class="contenedor-vacio"></div>
+        <h1 id="titulo-producto" tabindex="-1">Ingresar Producto</h1>
+        <p class="login__nota">* Campos obligatorios</p>
+        <form id="form-producto" class="form-pedido form-producto" novalidate>
+            <div class="login__campo form-pedido__campo">
+                <label for="numero">Producto Número *</label>
+                <div class="login__entrada">
+                    <img src="../assets/img/etiqueta.svg" alt="" aria-hidden="true">
+                    <input id="numero" type="text" inputmode="numeric" maxlength="6"
+                        placeholder="Ej.: 3001" required>
+                </div>
+                <p class="login__error" id="error-numero" aria-live="polite"></p>
+            </div>
+
+            <div class="login__campo form-pedido__campo">
+                <label for="nombre">Nombre *</label>
+                <div class="login__entrada">
+                    <img src="../assets/img/caja.svg" alt="" aria-hidden="true">
+                    <input id="nombre" type="text" maxlength="255"
+                        placeholder="Ej.: Leche Entera 1L" required>
+                </div>
+                <p class="login__error" id="error-nombre" aria-live="polite"></p>
+            </div>
+
+            <div class="login__campo form-pedido__campo">
+                <label for="cantidad">Cantidad *</label>
+                <div class="login__entrada">
+                    <img src="../assets/img/cantidad.svg" alt="" aria-hidden="true">
+                    <input id="cantidad" type="text" inputmode="numeric" maxlength="6"
+                        placeholder="Ej.: 120" required>
+                </div>
+                <p class="login__error" id="error-cantidad" aria-live="polite"></p>
+            </div>
+
+            <div class="login__campo form-pedido__campo">
+                <label for="valor">Valor *</label>
+                <div class="login__entrada">
+                    <img src="../assets/img/dolar.svg" alt="" aria-hidden="true">
+                    <input id="valor" type="text" inputmode="numeric" maxlength="10"
+                        placeholder="Ej.: $1.190" required>
+                </div>
+                <p class="login__error" id="error-valor" aria-live="polite"></p>
+            </div>
+
+            <div class="login__campo form-pedido__campo">
+                <label for="estado">Estado *</label>
+                <div class="login__entrada form-producto__entrada form-producto__entrada--selector">
+                    <select id="estado" class="form-producto__selector" required
+                        aria-describedby="nota-estado">
+                        <option value="" selected>Seleccionar</option>
+                        <option value="Habilitado">Habilitado</option>
+                        <option value="Deshabilitado">Deshabilitado</option>
+                    </select>
+                    <img class="form-producto__flecha" src="../assets/img/flecha-abajo.svg"
+                        alt="" aria-hidden="true">
+                </div>
+                <p class="login__error" id="error-estado" aria-live="polite"></p>
+                <p id="nota-estado" class="form-producto__nota" aria-live="polite"></p>
+            </div>
+
+            <div class="pedido-acciones">
+                <button type="button" id="btn-borrar" class="boton boton--rojo">Borrar</button>
+                <button type="submit" id="btn-guardar" class="boton boton--azul">Guardar</button>
+                <button type="button" id="btn-volver" class="boton boton--rojo">Volver</button>
+            </div>
+        </form>
     </main>
 
     <footer id="app-footer"></footer>
     <script src="../js/layout.js"></script>
     <script src="../js/auth.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/validaciones.js"></script>
+    <script src="../js/modal.js"></script>
+    <script src="../js/producto-form.js"></script>
 </body>
 </html>

@@ -1299,3 +1299,94 @@ body[data-vista="dashboard"] .contenido-principal {
 .tabla-productos__ayuda-oculta {
     visibility: hidden;
 }
+
+/* Formulario de producto */
+
+.form-producto {
+    width: 100%;
+}
+
+.form-producto__entrada--selector {
+    position: relative;
+}
+
+.form-producto__selector {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    flex: 1 1 auto;
+    border: 0;
+    appearance: none;
+    outline: 0;
+    background: transparent;
+    color: var(--texto-principal);
+    cursor: pointer;
+    font-family: var(--fuente);
+    font-size: var(--tam-texto);
+    padding: 0 30px 0 0;
+}
+
+.form-producto__selector:invalid {
+    color: var(--texto-secundario);
+}
+
+.form-producto__selector option {
+    background: var(--blanco);
+    color: var(--texto-principal);
+}
+
+.form-producto__selector option:disabled {
+    background: var(--gris-calculado);
+    color: var(--gris-deshabilitado);
+}
+
+.form-producto__selector:focus-visible {
+    outline: none;
+}
+
+.form-producto__flecha {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.form-producto__entrada--selector .form-pedido__alerta-entrada {
+    margin-right: 22px;
+}
+
+.form-producto__entrada--bloqueada {
+    border-color: var(--gris-calculado);
+    background: var(--gris-calculado);
+}
+
+.form-producto input.form-producto__entrada--bloqueada {
+    color: var(--azul-marca);
+    cursor: default;
+}
+
+.form-producto__candado {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+
+.form-producto__nota {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    min-height: 40px;
+    margin: 4px 0 0;
+    color: var(--texto-secundario);
+    font-size: var(--tam-texto);
+    line-height: 20px;
+    white-space: pre-line;
+}
+
+@media (max-width: 375px) {
+    .form-producto__nota {
+        min-height: 80px;
+    }
+}
