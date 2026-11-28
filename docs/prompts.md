@@ -46,7 +46,7 @@ Reglas del equipo:
 | P9  |   3   | 2    | Tarjetas del dashboard del perfil user | Completado |Carlos|
 | P10 |   4   | 6, 7 | Base de datos del admin: ampliar window.Datos (CRUD de productos, producto en uso y estado de procesamiento del pedido)| Completado | Carlos|
 | P11 |   4   | 6, 6.3 | Vista Productos: tabla, selección unica, botones Ingresar, Editar y Eliminar con modal | Completado | Carlos|
-| P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| [pendiente]|Carlos|
+| P12 |   4   | 6, 6.1, 6.2| Formulario de Producto (ingresar y editar): validaciones, reglas de estado, valor y stock, y modales Borrar y Volver| Completado |Carlos|
 | P13 |   4   | 7    | Vista Procesamiento de Pedido: Paso 1 (listado y Procesar) y Paso 2 (visto bueno, Enviar y Aceptar)| [pendiente]|[por asignar]|
 | P14 |   4   | 2    | Tarjetas del dashboard del perfil admin | [pendiente]| [por asignar]|
 
@@ -2245,13 +2245,43 @@ Estudiantes de segundo año de Ingeniería Informática, principiantes en desarr
 
 ### Resultado generado
 
+Copilot entregó los siguientes archivos (8 en total):
+
+- `views/producto-form.html`: vista completa del formulario. Título `<h1 id="titulo-producto">` con `tabindex="-1"` y la nota "* Campos obligatorios". Formulario `#form-producto` con cinco campos en una sola columna (Producto Número, Nombre, Cantidad, Valor y Estado, este último un `<select>` con "Seleccionar", "Habilitado" y "Deshabilitado"), cada uno con su etiqueta, su ícono y su mensaje de error. Debajo del Estado va la nota `#nota-estado`. Al final, los botones Borrar, Guardar y Volver. Se eliminó el contenedor vacío y se agregaron `data.js`, `validaciones.js`, `modal.js` y `producto-form.js` después de `layout.js` y `auth.js`.
+- `js/producto-form.js` (nuevo): script de la vista, en una función autoejecutable que solo actúa si `data-vista` es `producto-form`. Hace lo siguiente:
+  - Decide el modo con el parámetro `?editar`, leído con la regex `/^[1-9]\d*$/`; si el parámetro es inválido o el producto no existe, limpia la URL con `history.replaceState` y queda en Ingresar.
+  - Contiene las validaciones de producto (número, nombre, cantidad, valor y estado) con mensajes en cada campo y el número duplicado.
+  - Contiene la función `actualizarBloqueos`, que combina las reglas de producto en uso, Estado Deshabilitado y cantidad 0: bloquea con `readonly` y candado, bloquea la opción del selector y muestra las notas.
+  - Filtra los caracteres al escribir y al pegar.
+  - Muestra el Valor como pesos (`$1.200`) al salir del campo y como dígitos al entrar.
+  - Guarda con `Datos.guardarProducto` y muestra el modal de éxito.
+  - Programa los modales de Borrar ("Vaciar formulario") y de Volver ("Descartar cambios"); Volver y Aceptar navegan con `location.replace("productos.html")`.
+- `css/styles.css`: bloque "Formulario de producto" agregado al final, con las reglas del selector y su flecha, de los campos bloqueados, del candado, de la nota (que reserva su altura para no mover los botones) y una regla para pantallas de hasta 375 px.
+- `assets/img/etiqueta.svg`, `caja.svg`, `cantidad.svg` y `dolar.svg` (azul #0057B8) y `candado.svg` (gris #9E9E9E): íconos nuevos de los campos y del bloqueo.
+
+No se modificaron `layout.js`, `auth.js`, `auth-guard.js`, `app.js`, `data.js`, `validaciones.js`, `modal.js` ni las demás vistas.
+
+Decisiones de implementación que informó Copilot:
+1. El modo Editar exige que `editar` cumpla la regex estricta y que el producto exista; si no, se limpia la URL y se muestra Ingresar.
+2. Las validaciones de producto viven en el script de esta vista; el módulo compartido de validaciones solo se usa para formatear CLP.
+3. Una única función combina el uso del producto, el estado y la cantidad cero; con cantidad 0 el Estado queda Deshabilitado y se muestran ambas notas cuando corresponde.
+4. El Valor se muestra formateado, se ve como dígitos mientras se edita y vuelve a formatearse al salir; si el producto está en uso se toma el valor guardado.
+5. Los errores y las notas reservan su espacio, los modales devuelven el foco al elemento anterior salvo cuando se enfoca un error, y la carga y el foco se hacen en `DOMContentLoaded` después de comprobar el acceso.
+
+Supuesto técnico: si el Estado es Deshabilitado, el Valor se bloquea al salir del campo, para permitir terminar de escribirlo.
+
 ### Problemas detectados al probarlo
+
+- Al pulsar Borrar con el Valor bloqueado por el Estado (cantidad 0 en Ingresar, o un producto deshabilitado que no está en uso), el Valor no se vaciaba y conservaba su dato.
+- El texto escrito o cargado en Nombre, Cantidad y Estado se veía gris oscuro; en MK_15, MK_30 y MK_31 es azul.
+- La lista desplegable del Estado es la del navegador y no la de los mockups (decisión de diseño 3 del prompt).
 
 ### Correcciones manuales
 
 | N° | Problema | Archivo | Corrección | Por qué |
 |----|----------|---------|------------|---------|
-| 1 | | | | |
+| 1 | Borrar no vaciaba el Valor cuando estaba bloqueado por el Estado | `js/producto-form.js` (`limpiarFormulario`) | `var valorBloqueado = campoValor.readOnly;` cambiado a `var valorBloqueado = estaEnUso;` | Solo el producto en uso debe conservar su valor; en los demás casos Borrar vacía todo |
+| 2 | El texto cargado se veía gris oscuro | `css/styles.css` | Al final se agregó una regla que pinta de `--azul-marca` el texto de los campos con contenido y del selector con opción elegida | Igualar MK_15, MK_30 y MK_31 |
 
 ### Validación
 
@@ -2259,4 +2289,29 @@ Las capturas de cada prueba se guardan en `docs/evidencias/` con el formato `P12
 
 | ID | Tipo | Caso | RIU | Prueba | Resultado esperado | Resultado real | OK |
 |----|------|------|-----|--------|--------------------|----------------|----|
-| CP01 | | | | | | | |
+| CP01 | Validación | Positivo | 6.1 | Entrar como `admin`, abrir Productos y presionar Ingresar | Formulario "Ingresar Producto" vacío (MK_14): "* Campos obligatorios", 5 campos con ícono y ejemplo "Ej.:", Estado en "Seleccionar" y botones Borrar, Guardar y Volver | Abre `producto-form.html` con el título "Ingresar Producto", los 5 campos vacíos con sus ejemplos (Ej.: 3001, Ej.: Leche Entera 1L, Ej.: 120 y Ej.: $1.190), Estado en "Seleccionar" y los botones Borrar (rojo), Guardar (azul) y Volver (rojo) abajo a la derecha, sin errores. Captura: `P12-CP01-ingresar-vacio.png`. | Sí |
+| CP02 | Validación | Positivo | 6.2 | Abrir `producto-form.html?editar=3008` (producto que no está en uso) | Título "Editar Producto", datos cargados, Número bloqueado y Valor editable, sin nota | Título "Editar Producto" con 3008, Azúcar 1kg, 90, $1.390 y Habilitado. El Número queda bloqueado (gris y candado); el Valor es editable y no aparece ninguna nota. El foco queda en el título. (Sin captura.) | Sí |
+| CP03 | Validación | Positivo | 6.2 | Abrir `producto-form.html?editar=3002` (producto en uso) | Número y Valor bloqueados con candado, opción "Deshabilitado" bloqueada y la nota "Producto en uso: no se puede modificar el valor ni deshabilitar" (MK_31) | Cargan 3002, Tallarines 400g, 85, $1.200 y Habilitado. El Número y el Valor quedan bloqueados (gris con candado), la opción Deshabilitado del selector está bloqueada y debajo aparece la nota del producto en uso. La lista desplegable la dibuja el navegador (decisión de diseño 3 del prompt). El 3001 (MK_15) se comporta igual. Captura: `P12-CP03-editar-en-uso.png`. | Sí |
+| CP04 | Validación | Límite | 6.2 | Abrir `producto-form.html` con `?editar=abc`, `?editar=0`, `?editar=01001`, `?editar=1001.0`, `?editar=1e3`, `?editar=9999` y `?editar=` (uno por uno) | Queda en modo Ingresar y la URL se limpia | En los 7 casos el título es "Ingresar Producto", el formulario queda vacío y la URL queda en `producto-form.html` sin parámetros. (Sin captura.) | Sí |
+| CP05 | Validación | Límite | 6.2 | En modo Editar (`?editar=3008`) presionar F5 | Mantiene el modo Editar y vuelve a cargar los datos guardados | Tras F5 sigue en "Editar Producto" con la URL `?editar=3008` y los datos Azúcar 1kg y $1.390. (Sin captura.) | Sí |
+| CP06 | Validación | Negativo | 6.1 | En Ingresar, con todo vacío, presionar Guardar | Modal "Campos obligatorios"; los 5 campos marcados; el foco va al primer campo al cerrar | Modal "Campos obligatorios" con "Debe completar los campos obligatorios para continuar." y botón Aceptar. Al cerrarlo, los 5 campos muestran "Campo obligatorio." con borde rojo y aria-invalid, y el foco queda en Producto Número. Los botones Borrar, Guardar y Volver no cambian de posición. Captura: `P12-CP06-modal-campos-obligatorios.png`. | Sí |
+| CP07 | Validación | Límite | 6.1 | En Producto Número escribir `abc12`, `0123`, `3001` y `12345678` | Solo dígitos; sin ceros a la izquierda; no repetir un número existente; máximo 6 dígitos | `abc12` queda en `12`; `0123` muestra "Ingrese un número entero de hasta 6 dígitos, sin ceros a la izquierda."; `3001` muestra "Ya existe un producto con ese número."; `12345678` se corta en `123456`. (Sin captura.) | Sí |
+| CP08 | Validación | Límite | 6.1 | En Nombre escribir `Café@#`, `123`, `Coca-Cola 1.5L`, `Huevos Blancos x12`, `Pan de Molde 500g` y pegar 300 caracteres | Se filtran los símbolos no permitidos; el nombre debe tener al menos una letra; máximo 255 caracteres | `@#` no se escriben (queda `Café`); `123` muestra "Nombre inválido. Use letras, números y . , - / ( ) % °"; los tres nombres de prueba son válidos; los 300 caracteres quedan en 255. (Sin captura.) | Sí |
+| CP09 | Validación | Límite | 6.1 | En Cantidad escribir `abc`, `12.5`, `100001`, `0` y `100000` | Solo dígitos; entero de 0 a 100000 | `abc` no se escribe; `12.5` queda en `125` (el punto se filtra); `100001` muestra "Ingrese un número entero entre 0 y 100000."; `0` y `100000` son válidos. (Sin captura.) | Sí |
+| CP10 | Validación | Límite | 6.1 | En Valor escribir `abc$1.5`, `0`, `10000000`, `1190` y `9999999`; salir del campo y volver a entrar | Solo se aceptan dígitos, $ y punto; valor de $1 a $9.999.999; se ve en pesos al salir y en dígitos al entrar | `abc$1.5` acepta solo `$1.5` y al salir queda `$15`; `0` y `10000000` muestran "Ingrese un valor entre $1 y $9.999.999."; `1190` pasa a `$1.190` al salir y vuelve a `1190` al entrar; `9999999` queda `$9.999.999` y es válido. (Sin captura.) | Sí |
+| CP11 | Validación | Positivo | 6 y 6.1 | En Ingresar escribir 3006, Jugo de Naranja 1L, valor 1350 y Cantidad `0` | El Estado pasa solo a "Deshabilitado", "Habilitado" queda bloqueado, el Valor se bloquea y aparece la nota (MK_30) | El Estado cambia solo a "Deshabilitado", la opción Habilitado queda bloqueada, el Valor $1.350 se bloquea (gris con candado) y aparece "Con cantidad 0 el producto se deshabilita automáticamente". Captura: `P12-CP11-cantidad-cero.png`. | Sí |
+| CP12 | Validación | Límite | 6 | Con la cantidad en 0 (CP11), cambiarla a 5 | "Habilitado" se vuelve a habilitar, el Estado se queda como estaba y la nota desaparece | La opción Habilitado se habilita, el Estado sigue en "Deshabilitado" (no vuelve solo a Habilitado) y la nota desaparece. (Sin captura.) | Sí |
+| CP13 | Validación | Límite | 6 | Editar el 3002 (en uso) y poner Cantidad `0` | Prevalece la cantidad cero: Estado "Deshabilitado" y las dos notas, una debajo de la otra | El Estado pasa a "Deshabilitado" y la nota muestra los dos textos: "Producto en uso: no se puede modificar el valor ni deshabilitar" y "Con cantidad 0 el producto se deshabilita automáticamente". El Valor sigue bloqueado. (Sin captura.) | Sí |
+| CP14 | Validación | Negativo | 6 | Editar el 3002 y, desde las herramientas del navegador, (a) quitar el bloqueo del Valor y escribir 5, (b) habilitar la opción Deshabilitado y elegirla; presionar Guardar en cada caso | El valor guardado sigue siendo el original; no se puede deshabilitar un producto en uso | (a) Muestra "Producto actualizado", pero el valor guardado sigue siendo 1200. (b) Muestra "Producto en uso: no se puede deshabilitar." en Estado, no abre el modal y el estado guardado sigue en "Habilitado". (Sin captura.) | Sí |
+| CP15 | Validación | Límite | 6 | En Ingresar elegir Estado "Deshabilitado" con el Valor vacío; luego escribir `1500` y salir del campo | El Valor no se bloquea si está vacío; se bloquea cuando ya tiene contenido | Con el Valor vacío sigue editable; al escribir 1500 y salir queda `$1.500` y se bloquea (gris con candado). (Sin captura.) | Sí |
+| CP16 | Validación | Positivo | 6.1 | Ingresar 3006, Jugo de Naranja 1L, 120, $1.350 y Habilitado, y presionar Guardar | Modal "Producto guardado"; Aceptar lleva a Productos con el producto nuevo | Modal "Producto guardado": "Producto 3006 guardado con éxito.". Con Aceptar abre Productos y el 3006 aparece entre el 3005 y el 3007. El botón Atrás no vuelve al formulario. Captura: `P12-CP16-producto-guardado.png`. | Sí |
+| CP17 | Validación | Positivo | 6.2 | Editar el 3008, cambiar el Nombre a `Azúcar Granulada 1kg` y el Valor a `1450`, y presionar Guardar | Modal "Producto actualizado"; el producto se actualiza sin duplicarse | Modal "Producto actualizado": "Producto 3008 actualizado con éxito.". Con Aceptar abre Productos y el 3008 muestra el nombre nuevo y $1.450; la cantidad (90) y el estado (Habilitado) no cambian. (Sin captura.) | Sí |
+| CP18 | Validación | Positivo | 6.1 | Con datos escritos presionar Borrar; probar Cancelar, Escape y Confirmar; repetirlo en Editar el 3002 | Modal "Vaciar formulario" (MK_17); Confirmar vacía los campos editables y conserva los bloqueados | Modal "Vaciar formulario": "¿Desea vaciar los campos?" con Cancelar y Confirmar. Cancelar y Escape no cambian nada y el foco vuelve a Borrar. Confirmar vacía los campos, deja el Estado en "Seleccionar" y lleva el foco al primer campo. En Editar el 3002, el Número y el Valor bloqueados no se vacían y el título no cambia. Captura: `P12-CP18-modal-borrar.png`. | Sí |
+| CP19 | Validación | Positivo | 6.1 | Presionar Volver con el formulario vacío; probar Cancelar, Escape y Confirmar | Modal "Descartar cambios" (MK_18) aunque esté vacío; Confirmar vuelve a Productos sin guardar | Modal "Descartar cambios": "¿Está seguro de que desea descartar los cambios? Los datos ingresados no se guardarán.". Cancelar y Escape dejan el formulario como está; Confirmar abre Productos sin guardar nada (siguen 12 productos). (Sin captura.) | Sí |
+| CP20 | Validación | Límite | 6.1 | Cerrar un modal con Escape y recorrer el formulario con Tab (en Ingresar y en Editar el 3002) | El foco vuelve al botón que abrió el modal; orden de Tab lógico, saltando los campos bloqueados | Tras cerrar el modal el foco vuelve a Volver. En Ingresar el orden es Nombre, Cantidad, Valor, Estado, Borrar, Guardar y Volver (partiendo del Número). En Editar el 3002 el foco inicial está en el título y salta el Número y el Valor bloqueados. (Sin captura.) | Sí |
+| CP21 | Validación | Límite | 6.1 | Probar el formulario y un modal a 375 y 320 px, con un Nombre de 255 letras sin espacios | Sin scroll horizontal; los botones uno debajo del otro; el nombre largo no rompe nada | A 375 y 320 px no hay scroll horizontal ni en el formulario ni en el modal, y los tres botones quedan uno debajo del otro. El nombre de 255 caracteres no rompe el formulario ni el modal. (Sin captura.) | Sí |
+| CP22 | Validación | Negativo | 8 y 10 | Con `user` abrir `views/producto-form.html` por URL; luego sin sesión | `user`: modal "Acceso restringido" en el dashboard; sin sesión: redirige a `index.html` | Con `user` redirige al dashboard y muestra el modal "Acceso restringido"; sin sesión termina en `index.html`. (Sin captura.) | Sí |
+| CP23 | Verificación | Positivo | 6 | `git diff --ignore-space-at-eol db011a9 HEAD -- js/layout.js js/auth.js js/auth-guard.js js/app.js js/data.js js/validaciones.js js/modal.js js/pedidos.js js/pedido-detalle.js js/pedidos-ingresados.js js/productos.js` | Sin cambios en los archivos protegidos; `css/styles.css` solo con reglas nuevas | El comando no muestra cambios en los 11 archivos. `css/styles.css` solo suma 97 líneas nuevas y no borra ninguna. (Sin captura.) | Sí |
+| CP24 | Verificación | Positivo | 6 | Búsqueda de `<style`, `onclick`, `style="`, `fetch(` e `innerHTML` en los archivos y consola abierta en Ingresar, Editar y los modales | 0 resultados, sin errores y sin `localStorage` ni `sessionStorage` en `producto-form.js` | La búsqueda en los `.html`, `.js` y `.css` da 0 resultados, `producto-form.js` no usa `localStorage` ni `sessionStorage` y la consola no muestra errores. (Sin captura.) | Sí |
+| CP25 | Verificación | Positivo | 6, 6.1 y 6.2 | En Productos presionar Ingresar; luego seleccionar el 3002 y presionar Editar | Ingresar abre `producto-form.html` y Editar abre `producto-form.html?editar=3002` | Ingresar abre `producto-form.html` y Editar abre `producto-form.html?editar=3002`. (Sin captura.) | Sí |
+---
