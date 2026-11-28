@@ -1,6 +1,37 @@
 (function () {
     "use strict";
 
+    function crearTarjeta(titulo, idTitulo, cifra, texto, textoEnlace) {
+        var tarjeta = document.createElement("section");
+        tarjeta.className = "tarjeta";
+        tarjeta.setAttribute("aria-labelledby", idTitulo);
+
+        var encabezado = document.createElement("h2");
+        encabezado.id = idTitulo;
+        encabezado.textContent = titulo;
+        tarjeta.appendChild(encabezado);
+
+        var valor = document.createElement("p");
+        valor.className = "tarjeta__cifra";
+        valor.textContent = cifra;
+        tarjeta.appendChild(valor);
+
+        var descripcion = document.createElement("p");
+        descripcion.className = "tarjeta__texto";
+        descripcion.textContent = texto;
+        tarjeta.appendChild(descripcion);
+
+        if (textoEnlace) {
+            var enlace = document.createElement("a");
+            enlace.className = "tarjeta__enlace";
+            enlace.href = "pedidos-ingresados.html";
+            enlace.textContent = textoEnlace;
+            tarjeta.appendChild(enlace);
+        }
+
+        return tarjeta;
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         var cuerpo = document.body;
         if (cuerpo.getAttribute("data-vista") !== "dashboard") {
@@ -47,5 +78,31 @@
         fila.appendChild(bienvenida);
 
         principal.insertBefore(fila, principal.firstChild);
+
+        if (sesion.perfil === "user") {
+            var pedidos = window.Datos.listarPedidos();
+            var cantidadPedidos = pedidos.length;
+            var ultimoPedido = cantidadPedidos > 0 ? pedidos[cantidadPedidos - 1].numero : null;
+            var tarjetas = document.createElement("div");
+            tarjetas.className = "panel-tarjetas";
+
+            tarjetas.appendChild(crearTarjeta(
+                "Pedidos Ingresados",
+                "titulo-tarjeta-pedidos",
+                String(cantidadPedidos),
+                "registrados",
+                "Ver pedidos"
+            ));
+
+            tarjetas.appendChild(crearTarjeta(
+                "Último pedido",
+                "titulo-tarjeta-ultimo",
+                ultimoPedido === null ? "–" : String(ultimoPedido),
+                ultimoPedido === null ? "sin pedidos" : "ingresado",
+                ultimoPedido === null ? "" : "Ver pedido " + ultimoPedido
+            ));
+
+            principal.insertBefore(tarjetas, fila.nextSibling);
+        }
     });
 }());
